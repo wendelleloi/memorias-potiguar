@@ -10,7 +10,7 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (hoje `program-grid`). |
+| `engine` | texto | Motor implementado (`program-grid` ou `logic-locks`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
@@ -39,6 +39,44 @@ Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
 ```
 
 `events` já na ordem cronológica correta. `shuffle` é uma permutação dos índices e nunca pode estar na ordem certa.
+
+## Minijogo `truefalse`
+
+```json
+{
+  "type": "truefalse",
+  "instruction": "Leia cada frase e diga se ela é verdadeira ou falsa.",
+  "source": "Fonte aberta dos fatos (obrigatória)",
+  "statements": [
+    { "text": "...", "answer": true, "explanation": "Explicação exibida ao acertar." }
+  ]
+}
+```
+
+`statements` precisa de ao menos 2 afirmações, contendo pelo menos uma verdadeira (`true`) e uma falsa (`false`).
+
+## Motor `logic-locks`
+
+```json
+{
+  "switches": [{ "id": "sino", "label": "Sino", "symbol": "A", "initial": false }],
+  "locks": [
+    {
+      "id": "tranca-nao",
+      "label": "Tranca 1",
+      "ruleText": "Abre quando o Sino NÃO está ligado.",
+      "expr": { "op": "not", "arg": { "op": "var", "name": "sino" } }
+    }
+  ],
+  "solution": { "sino": false },
+  "solutionNotes": [{ "switchId": "sino", "value": false, "text": "..." }]
+}
+```
+
+- `expr` usa apenas dados (`var`, `not`, `and`, `or`), nunca código executável.
+- O estado `initial` não pode já abrir todas as trancas; `solution` é avaliada nos testes e precisa abrir todas.
+- `solutionNotes` precisa cobrir todas as alavancas e bater com `solution`.
+- Em `reflection.experiment`, pode usar `{ "type": "flipSwitch", "switchId": "..." }`.
 
 ## Motor `program-grid`
 

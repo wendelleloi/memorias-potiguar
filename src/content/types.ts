@@ -1,12 +1,12 @@
-import type { Dir, Op } from '../core';
+import type { Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
 
 /**
- * Motores de puzzle. Para criar um novo (ex.: 'logic-locks'):
+ * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
  * 1) acrescente o id aqui; 2) crie o tipo da fase (como ProgramGridLevel); 3) acrescente ao union `Level`;
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid';
+export type EngineId = 'program-grid' | 'logic-locks';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -38,13 +38,26 @@ export interface TimelineMinigame {
   shuffle: number[];
 }
 
-/** Acrescente aqui novos tipos de minijogo (truefalse, math, memory...). */
-export type Minigame = TimelineMinigame;
-
-export interface Experiment {
-  type: 'moveOpToEnd';
-  op: Op;
+export interface TrueFalseStatement {
+  text: string;
+  answer: boolean;
+  explanation: string;
 }
+
+export interface TrueFalseMinigame {
+  type: 'truefalse';
+  instruction: string;
+  /** Fonte aberta dos fatos. Obrigatória. */
+  source: string;
+  statements: TrueFalseStatement[];
+}
+
+/** Acrescente aqui novos tipos de minijogo (math, memory...). */
+export type Minigame = TimelineMinigame | TrueFalseMinigame;
+
+export type Experiment =
+  | { type: 'moveOpToEnd'; op: Op }
+  | { type: 'flipSwitch'; switchId: string };
 
 export interface LevelBase {
   schemaVersion: 1;
@@ -85,5 +98,19 @@ export interface ProgramGridLevel extends LevelBase {
   solutionNotes: SolutionNote[];
 }
 
-/** Quando houver mais motores: `export type Level = ProgramGridLevel | LogicLocksLevel | ...` */
-export type Level = ProgramGridLevel;
+export interface LogicSolutionNote {
+  switchId: string;
+  value: boolean;
+  text: string;
+}
+
+export interface LogicLocksLevel extends LevelBase {
+  engine: 'logic-locks';
+  switches: LogicSwitch[];
+  locks: LogicLock[];
+  /** Obrigatória e verificada nos testes: precisa abrir todas as trancas. */
+  solution: SwitchState;
+  solutionNotes: LogicSolutionNote[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel;

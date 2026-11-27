@@ -402,14 +402,14 @@ export const programGridEngine: PuzzleEngine = {
   experiment: {
     buttonLabel(level) {
       const exp = level.reflection.experiment;
-      return exp ? `Mover "${BLOCKS[exp.op].label}" para o fim e executar` : 'Testar';
+      return exp?.type === 'moveOpToEnd' ? `Mover "${BLOCKS[exp.op].label}" para o fim e executar` : 'Testar';
     },
 
     /** Move o comando do experimento para o fim do programa do aluno e roda de novo. */
     async run(host, level, result) {
       const lvl = asGrid(level);
       const exp = lvl.reflection.experiment;
-      if (!exp) return '';
+      if (exp?.type !== 'moveOpToEnd') return '';
       const ops = [...result.program];
       const i = ops.indexOf(exp.op);
       if (i >= 0) ops.splice(i, 1);

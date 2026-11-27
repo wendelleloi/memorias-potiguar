@@ -1,7 +1,7 @@
 import { Voice } from './a11y/voice';
 import type { Level } from './content/types';
 import { getEngine, type PuzzleResult } from './engines';
-import { STEP_TITLES } from './i18n/pt-BR';
+import { MINIGAME_STEP_TITLE, STEP_TITLES } from './i18n/pt-BR';
 import { mountMinigame } from './minigames';
 import { renderFinal } from './screens/final';
 import { renderStory } from './screens/story';
@@ -46,7 +46,8 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
 
   function enter(name: Screen): void {
     const current = SCREENS.indexOf(name);
-    $('#steps', root).innerHTML = STEP_TITLES.map(
+    const titles = [STEP_TITLES[0], STEP_TITLES[1], MINIGAME_STEP_TITLE[level().minigame.type], STEP_TITLES[3]];
+    $('#steps', root).innerHTML = titles.map(
       (title, i) => `<li class="${i < current ? 'done' : ''}" ${i === current ? 'aria-current="step"' : ''}>${title}</li>`,
     ).join('');
     getEngine(level().engine).unmount();

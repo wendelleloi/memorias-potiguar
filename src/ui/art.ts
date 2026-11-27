@@ -35,8 +35,24 @@ const forteReisMagos = (): string => `<svg viewBox="0 0 320 200" role="img" aria
     <path d="M160 50V22" stroke="#525F69" stroke-width="3"/><path d="M160 22l26 7-26 7z" fill="#C93D1B"/>
     <rect x="148" y="96" width="24" height="30" rx="12" fill="#3B4750"/></svg>`;
 
+const mossoroLiberdade = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração de Mossoró ao pôr do sol no sertão potiguar com a igreja e palmeiras">
+    <rect width="320" height="200" fill="#F8D27C"/>
+    <circle cx="246" cy="54" r="28" fill="#E8542B"/>
+    <path d="M0 142 Q80 120 160 138 T320 132 V200 H0Z" fill="#C97A3D"/>
+    <rect y="152" width="320" height="48" fill="#8A5A33"/>
+    <rect x="108" y="88" width="104" height="64" rx="4" fill="#F5EFE0" stroke="#525F69" stroke-width="3"/>
+    <polygon points="102,88 160,52 218,88" fill="#C93D1B" stroke="#7A2411" stroke-width="3"/>
+    <rect x="148" y="114" width="24" height="38" rx="12" fill="#3B4750"/>
+    <circle cx="160" cy="74" r="8" fill="#FFC93C" stroke="#525F69" stroke-width="2"/>
+    <rect x="122" y="106" width="14" height="22" rx="7" fill="#0B7A8A"/>
+    <rect x="184" y="106" width="14" height="22" rx="7" fill="#0B7A8A"/>
+    <path d="M48 152 V102 M48 102 L32 92 M48 102 L64 92 M48 102 L36 112 M48 102 L62 112" stroke="#17794A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M274 152 V108 M274 108 L260 98 M274 108 L288 98 M274 108 L262 118 M274 108 L286 118" stroke="#17794A" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+
 export const ALBUM_ART: Record<string, () => string> = {
   'forte-reis-magos': forteReisMagos,
+  'mossoro-liberdade': mossoroLiberdade,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();

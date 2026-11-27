@@ -1,9 +1,9 @@
-import { DIRS, OPS, parseGrid, run, type Op } from '../core';
-import { gridSpec } from './spec';
-import type { ProgramGridLevel } from './types';
+import { DIRS, OPS, evaluateLocks, initialSwitchState, parseGrid, run, type LogicExpr, type Op } from '../core';
+import { gridSpec, logicLocksSpec } from './spec';
+import type { LogicLocksLevel, ProgramGridLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks'];
 const GRID_CHARS = new Set(['#', '.', 'S', 'K', 'D', 'E']);
 const HINT_TYPES = ['concept', 'visual', 'solution'];
 /** Frases longas dificultam a leitura em voz alta no 5º ano. */
@@ -85,6 +85,19 @@ export function validateLevel(raw: unknown): string[] {
       sh.length === ev.length && [...sh].sort((a, b) => Number(a) - Number(b)).join() === ev.map((_, i) => i).join();
     if (!perm) err('minigame.shuffle deve ser uma permutação dos índices de events.');
     else if (sh.every((v, i) => v === i)) err('minigame.shuffle não pode já estar na ordem correta.');
+  } else if (mg.type === 'truefalse') {
+    if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+    if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos.');
+    const st: Obj[] = Array.isArray(mg.statements) ? mg.statements : [];
+    if (st.length < 2) err('minigame.statements precisa de ao menos 2 afirmações.');
+    st.forEach((s, i) => {
+      if (!isObj(s) || !isStr(s.text) || typeof s.answer !== 'boolean' || !isStr(s.explanation)) {
+        err(`minigame.statements[${i}] precisa de text, answer (true/false) e explanation.`);
+      }
+    });
+    if (st.length >= 2 && new Set(st.map((s) => s.answer)).size < 2) {
+      err('minigame.statements deve ter ao menos uma afirmação verdadeira e uma falsa.');
+    }
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -94,6 +107,7 @@ export function validateLevel(raw: unknown): string[] {
   if (!isObj(l.assessment) || !Array.isArray(l.assessment.discussion) || l.assessment.discussion.length < 1) err('assessment.discussion precisa de ao menos 1 pergunta.');
 
   if (l.engine === 'program-grid') validateProgramGrid(l, err);
+  if (l.engine === 'logic-locks') validateLogicLocks(l, err);
   return errs;
 }
 
@@ -150,4 +164,114 @@ function validateProgramGrid(l: Obj, err: (m: string) => void): void {
     next = n.to + 1;
   }
   if (next !== sol.length) err(`solutionNotes cobre ${next} de ${sol.length} passos da solution.`);
+}
+
+function validateLogicExpr(expr: unknown, switchIds: Set<string>, path: string, err: (m: string) => void): expr is LogicExpr {
+  if (!isObj(expr) || !isStr(expr.op)) {
+    err(`${path} deve ser uma expressão lógica válida.`);
+    return false;
+  }
+  if (expr.op === 'var') {
+    if (!isStr(expr.name) || !switchIds.has(expr.name)) {
+      err(`${path}.name "${String(expr.name)}" não corresponde a nenhuma alavanca.`);
+      return false;
+    }
+    return true;
+  }
+  if (expr.op === 'not') {
+    return validateLogicExpr(expr.arg, switchIds, `${path}.arg`, err);
+  }
+  if (expr.op === 'and' || expr.op === 'or') {
+    if (!Array.isArray(expr.args) || expr.args.length < 2) {
+      err(`${path}.args deve ter ao menos 2 subexpressões.`);
+      return false;
+    }
+    return expr.args.every((arg, i) => validateLogicExpr(arg, switchIds, `${path}.args[${i}]`, err));
+  }
+  err(`${path}.op "${String(expr.op)}" desconhecido. Use var, not, and ou or.`);
+  return false;
+}
+
+function validateLogicLocks(l: Obj, err: (m: string) => void): void {
+  const switches: Obj[] = Array.isArray(l.switches) ? l.switches : [];
+  if (switches.length < 2) {
+    err('switches precisa de ao menos 2 alavancas.');
+    return;
+  }
+  const switchIds = new Set<string>();
+  switches.forEach((sw, i) => {
+    if (!isObj(sw) || !isStr(sw.id) || !isStr(sw.label) || !isStr(sw.symbol) || typeof sw.initial !== 'boolean') {
+      err(`switches[${i}] precisa de id, label, symbol e initial (true/false).`);
+      return;
+    }
+    if (switchIds.has(sw.id)) err(`switches[${i}].id "${sw.id}" está repetido.`);
+    switchIds.add(sw.id);
+  });
+
+  const locks: Obj[] = Array.isArray(l.locks) ? l.locks : [];
+  if (locks.length < 1) {
+    err('locks precisa de ao menos 1 tranca.');
+    return;
+  }
+  const lockIds = new Set<string>();
+  let exprsValid = true;
+  locks.forEach((lk, i) => {
+    if (!isObj(lk) || !isStr(lk.id) || !isStr(lk.label) || !isStr(lk.ruleText)) {
+      err(`locks[${i}] precisa de id, label e ruleText.`);
+      exprsValid = false;
+      return;
+    }
+    if (lockIds.has(lk.id)) err(`locks[${i}].id "${lk.id}" está repetido.`);
+    lockIds.add(lk.id);
+    if (!validateLogicExpr(lk.expr, switchIds, `locks[${i}].expr`, err)) exprsValid = false;
+  });
+
+  if (!isObj(l.solution)) {
+    err('solution é obrigatória (objeto com estado de cada alavanca).');
+    return;
+  }
+  for (const id of switchIds) {
+    if (typeof l.solution[id] !== 'boolean') {
+      err(`solution["${id}"] deve ser true ou false.`);
+      exprsValid = false;
+    }
+  }
+  if (Object.keys(l.solution).some((k) => !switchIds.has(k))) {
+    err('solution contém alavancas que não existem em switches.');
+    exprsValid = false;
+  }
+
+  if (exprsValid) {
+    try {
+      const spec = logicLocksSpec(l as LogicLocksLevel);
+      const initResult = evaluateLocks(spec, initialSwitchState(spec));
+      if (initResult.allOpen) err('O estado inicial das alavancas não pode já abrir todas as trancas.');
+      const solResult = evaluateLocks(spec, l.solution);
+      if (!solResult.allOpen) err('A solution não abre todas as trancas.');
+    } catch (e) {
+      err(`Não foi possível avaliar logic-locks: ${(e as Error).message}`);
+    }
+  }
+
+  const notes: Obj[] = Array.isArray(l.solutionNotes) ? l.solutionNotes : [];
+  const notedIds = new Set<string>();
+  for (const n of notes) {
+    if (!isObj(n) || !isStr(n.switchId) || !switchIds.has(n.switchId) || typeof n.value !== 'boolean' || !isStr(n.text)) {
+      err('solutionNotes precisa de switchId válido, value (true/false) e text.');
+      return;
+    }
+    if (l.solution[n.switchId] !== n.value) {
+      err(`solutionNotes para "${n.switchId}" não bate com o valor em solution.`);
+    }
+    notedIds.add(n.switchId);
+  }
+  if (notedIds.size !== switchIds.size) {
+    err(`solutionNotes deve explicar todas as ${switchIds.size} alavancas (explicadas: ${notedIds.size}).`);
+  }
+
+  if (isObj(l.reflection?.experiment) && l.reflection.experiment.type === 'flipSwitch') {
+    if (!switchIds.has(l.reflection.experiment.switchId)) {
+      err(`reflection.experiment.switchId "${String(l.reflection.experiment.switchId)}" não existe em switches.`);
+    }
+  }
 }

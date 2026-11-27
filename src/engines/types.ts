@@ -1,5 +1,5 @@
 import type { Voice } from '../a11y/voice';
-import type { Op } from '../core';
+import type { Op, SwitchState } from '../core';
 import type { EngineId, Level } from '../content/types';
 
 /** O que um motor entrega ao terminar o puzzle. A tela final e o painel do professor usam estes dados. */
@@ -14,6 +14,8 @@ export interface PuzzleResult {
   program: Op[];
   minBlocks: number;
   seconds: number;
+  /** Estado final das alavancas (motor logic-locks). */
+  switchState?: SwitchState;
 }
 
 export interface EngineContext {
