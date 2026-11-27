@@ -3,7 +3,7 @@
 Jogo web de exploração e puzzles pelo Rio Grande do Norte, com foco em **Pensamento Computacional** para o 5º ano
 do Ensino Fundamental (REA, Recurso Educacional Aberto). Roda no navegador, sem backend e sem coletar dados.
 
-> Status: protótipo. A **Fase 1** (Natal e o Forte dos Reis Magos) está jogável. As demais estão em
+> Status: protótipo. As **Fases 1** (Natal e o Forte dos Reis Magos) e **2** (Mossoró, Terra da Liberdade) estão jogáveis. As demais estão em
 > [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Começando
@@ -13,7 +13,7 @@ Requisitos: [Node.js](https://nodejs.org) 22 ou mais novo e Git.
 ```bash
 git clone <url-do-repositorio>
 cd memorias-potiguar
-npm install        # na primeira vez, faça commit do package-lock.json gerado
+npm install
 npm run dev        # abre em http://localhost:5173
 ```
 
@@ -31,10 +31,10 @@ npm run dev        # abre em http://localhost:5173
 
 ```
 src/
-  core/        Lógica do jogo pura (grade, interpretador). Sem DOM. Totalmente testada.
+  core/        Lógica do jogo pura (grade, interpretador, lógica booleana). Sem DOM. Totalmente testada.
   content/     Fases em JSON, tipos, validador e registro (levels/index.ts).
-  engines/     Motores de puzzle (um por tipo de mecânica). Hoje: program-grid.
-  minigames/   Minijogos de conhecimento. Hoje: timeline.
+  engines/     Motores de puzzle (um por tipo de mecânica). Hoje: program-grid, logic-locks.
+  minigames/   Minijogos de conhecimento. Hoje: timeline, truefalse.
   screens/     Telas comuns a toda fase: história e reflexão/resultado.
   i18n/        Textos comuns de interface em pt-BR.
   a11y/        Leitura em voz alta e utilidades de acessibilidade.
