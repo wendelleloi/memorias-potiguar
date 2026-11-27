@@ -1,0 +1,74 @@
+# Arquitetura
+
+## Visão geral
+
+```
+                 ┌──────────────┐
+  level.json ──▶ │ content/     │  valida (validate.ts) e entrega Level[]
+                 └──────┬───────┘
+                        │
+              ┌─────────▼─────────┐        ┌─────────────┐
+              │ app.ts (casca)    │───────▶│ screens/    │ história, reflexão
+              │ fluxo de uma fase │───────▶│ engines/    │ puzzle (um por mecânica)
+              └─────────┬─────────┘───────▶│ minigames/  │ atividade de conhecimento
+                        │                  └──────┬──────┘
+                        │                         │ usam
+                        ▼                         ▼
+                   a11y/, i18n/, ui/         core/ (lógica pura, sem DOM)
+```
+
+Duas ideias organizam tudo:
+
+1. **Núcleo puro.** `src/core/` contém as regras (andar, virar, pegar chave, validar vitória). Não sabe que existe tela.
+   Por isso é rápido de testar (`npm test`) e a interface só "toca o filme" que o núcleo devolve.
+2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases (as Fases 1 e 3 usam
+   `program-grid`). Só uma mecânica nova exige código novo.
+
+## Fluxo de uma fase
+
+`história → puzzle (motor) → minijogo → reflexão e resultado`. O `app.ts` troca as telas e guarda só o essencial:
+fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HTML) e um `EngineContext`
+(`voice` e `onComplete`). Ele desenha, anima e chama `onComplete(result)` quando o aluno vence e clica em continuar.
+
+## O interpretador (`core/interpreter.ts`)
+
+- `step(map, estado, comando)` executa **um** comando e devolve novo estado + evento. Função pura.
+- `run(spec, programa)` executa tudo e devolve um **trace**: lista de quadros `{ i, op, before, after, ev }`.
+- A interface anima o trace (execução normal) ou avança um quadro por clique ("Passo a passo").
+- `maxSteps` impede repetição infinita quando houver laços (Fase 3).
+- Quando o Blockly entrar (Fase 3), ele gerará uma **AST em JSON** que o interpretador entende. Nunca JavaScript executável.
+
+## Como criar um motor (ex.: `logic-locks`, Fase 2)
+
+1. **Núcleo primeiro.** Crie `src/core/<motor>/` com tipos, regras e testes (`*.test.ts`). Sem DOM.
+2. **Tipo da fase.** Em `src/content/types.ts`: acrescente o id em `EngineId`, crie `LogicLocksLevel extends LevelBase`
+   e inclua no union `Level`.
+3. **Validador.** Em `src/content/validate.ts`: acrescente o id em `IMPLEMENTED_ENGINES` e uma função
+   `validateLogicLocks` que confira os campos e **execute a solução** no núcleo.
+4. **Motor de interface.** Crie `src/engines/logic-locks/index.ts` exportando um `PuzzleEngine`
+   (`mount`, `unmount` e, se quiser, `experiment`). Contrato em `src/engines/types.ts`.
+5. **Registro.** Em `src/engines/index.ts`. O TypeScript acusa erro se um `EngineId` ficar sem motor.
+6. **Fase de exemplo.** Crie uma fase em `src/content/levels/` que use o motor, registre e rode `npm run check`.
+7. **Docs.** Descreva os campos novos em `docs/LEVEL_SCHEMA.md` e atualize a skill `level-designer`.
+
+Dica: o motor `program-grid` é a referência. Copie a estrutura (classe de visão com estado, `dispose()` para cancelar
+animações, textos em `i18n/pt-BR.ts`).
+
+## Como criar um minijogo
+
+`content/types.ts` (`Minigame`) → `src/minigames/<tipo>.ts` → `case` em `minigames/index.ts` → validador.
+
+## Acessibilidade (requisitos, não extras)
+
+- Tudo por teclado; foco visível; botões reais (nada de `div` clicável).
+- Regiões `aria-live` para feedback do Caju e dos minijogos.
+- Leitura em voz alta (`a11y/voice.ts`, Web Speech API). Plano B: áudios pré-gravados (roadmap).
+- Contraste alto nos dois temas (`styles/tokens.css`), `prefers-reduced-motion` respeitado, sem limite de tempo.
+
+## Decisões e limites conhecidos
+
+- JavaScript/DOM em vez de uma engine de jogos: ver `docs/adr/0001-stack.md`.
+- Sem backend. Progresso e painel do professor ainda são só da sessão atual (exportação é item do roadmap).
+- Fontes vêm do Google Fonts. Para uso 100% offline é preciso hospedá-las localmente (roadmap).
+- Os testes usam o executor nativo do Node (`node --test` com `tsx`), sem dependências extras. A interface ainda não
+  tem testes automáticos; o fluxo completo foi verificado manualmente com Playwright (veja roadmap).

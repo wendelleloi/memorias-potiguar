@@ -1,0 +1,3 @@
+export * from './types';
+export { DELTA, initialState, parseGrid, tileAt, turn } from './grid';
+export { run, step } from './interpreter';

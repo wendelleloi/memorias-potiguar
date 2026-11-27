@@ -1,0 +1,12 @@
+import type { Minigame } from '../content/types';
+import { mountTimeline } from './timeline';
+import type { MinigameContext } from './types';
+
+/** Monta o minijogo certo conforme `minigame.type`. Novos tipos: acrescente um case (o TS avisa se faltar). */
+export function mountMinigame(host: HTMLElement, spec: Minigame, ctx: MinigameContext): void {
+  switch (spec.type) {
+    case 'timeline':
+      return mountTimeline(host, spec, ctx);
+  }
+}
+export type { MinigameContext } from './types';

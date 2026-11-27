@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "01-natal-forte",
+  "engine": "program-grid",
+  "order": 1,
+  "title": "Natal e o Forte dos Reis Magos",
+  "city": "Natal",
+  "skills": [{ "code": "EF05CO04", "label": "Sequência de comandos", "verify": true }],
+  "interdisciplinary": ["História"],
+  "story": {
+    "intro": [
+      "Tica foi passar as férias na casa do avô, em Natal. Na varanda, ele guarda o Mapa-Memória, um mapa antigo que lembra as histórias do Rio Grande do Norte.",
+      "Numa noite, aconteceu o Apagão do Esquecimento. O mapa se partiu em 6 pedaços, que voaram para 6 lugares do estado. Sem eles, as histórias vão sumindo.",
+      "Então Caju, um robozinho com formato de cajueiro, acordou. Ele obedece a instruções exatas, na ordem certa. Tica precisa da sua ajuda para guiá-lo."
+    ],
+    "place": "O primeiro pedaço está no Forte dos Reis Magos, onde o Rio Potengi encontra o mar. O forte começou a ser construído em janeiro de 1598 e está ligado à fundação da cidade de Natal. O fragmento fica atrás de uma porta trancada. Primeiro, ache a chave. Depois, leve Caju até a saída."
+  },
+  "goal": "Leve Caju até o fragmento do mapa. A porta só abre se ele estiver com a chave.",
+  "grid": { "rows": ["#######", "#ED.K.#", "#####.#", "#S....#", "#######"] },
+  "legend": {
+    "#": "parede",
+    "S": "início",
+    "K": "chave",
+    "D": "porta trancada",
+    "E": "fragmento do mapa (saída)",
+    ".": "chão"
+  },
+  "startDir": "E",
+  "allowedBlocks": ["forward", "turnLeft", "turnRight", "pickKey"],
+  "maxBlocks": 20,
+  "maxSteps": 100,
+  "goalCondition": { "type": "reach", "target": "E" },
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Caju só faz o que você manda, na ordem em que você manda. Pense no caminho como uma lista de passos. O que ele precisa pegar antes de chegar à porta?"
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "O pontilhado mostra o caminho. Conte os passos de cada trecho reto e veja onde Caju precisa virar."
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é uma solução comentada. Depois de ler, tente montar de novo sem olhar."
+    }
+  ],
+  "solution": [
+    "forward", "forward", "forward", "forward",
+    "turnLeft",
+    "forward", "forward",
+    "turnLeft",
+    "forward",
+    "pickKey",
+    "forward", "forward", "forward"
+  ],
+  "solutionNotes": [
+    { "from": 0, "to": 3, "text": "Quatro passos para a direita, até o fim do corredor." },
+    { "from": 4, "to": 4, "text": "Virar à esquerda: agora Caju olha para cima." },
+    { "from": 5, "to": 6, "text": "Dois passos para cima." },
+    { "from": 7, "to": 7, "text": "Outra virada à esquerda: agora Caju olha para a esquerda." },
+    { "from": 8, "to": 8, "text": "Um passo até a chave." },
+    { "from": 9, "to": 9, "text": "Pegar a chave. Tem que ser antes da porta!" },
+    { "from": 10, "to": 12, "text": "Três passos: passa pela porta, já destrancada, e chega ao fragmento." }
+  ],
+  "minigame": {
+    "type": "timeline",
+    "instruction": "Coloque os acontecimentos na ordem em que aconteceram, do mais antigo para o mais recente. Use os anos como pista.",
+    "source": "IBGE, histórico de Natal (biblioteca.ibge.gov.br/visualizacao/dtb/riograndedonorte/natal.pdf)",
+    "events": [
+      { "text": "Os portugueses começam a construir o Forte dos Reis Magos, na foz do Rio Potengi.", "year": 1598, "date": "6 de janeiro de 1598" },
+      { "text": "A cidade de Natal é instalada, depois da demarcação do terreno por Jerônimo de Albuquerque.", "year": 1599, "date": "25 de dezembro de 1599" },
+      { "text": "Começa o domínio holandês. O forte passa a se chamar Forte de Keulen.", "year": 1633, "date": "1633" },
+      { "text": "Termina o domínio holandês em Natal.", "year": 1654, "date": "1654" }
+    ],
+    "shuffle": [2, 0, 3, 1]
+  },
+  "reflection": {
+    "question": "O que muda se eu trocar a ordem dos comandos?",
+    "prompt": "Agora explique para um colega, com suas palavras ou com um desenho, por que a ordem dos comandos importa.",
+    "experiment": { "type": "moveOpToEnd", "op": "pickKey" }
+  },
+  "album": {
+    "title": "Forte dos Reis Magos",
+    "art": "forte-reis-magos",
+    "text": "Começou a ser construído em 6 de janeiro de 1598, na foz do Rio Potengi, e ficou pronto em junho do mesmo ano. A cidade de Natal nasceu perto dele. Entre 1633 e 1654, no tempo do domínio holandês, o forte se chamou Forte de Keulen."
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: aponta que os comandos são executados um após o outro.",
+      "Aplica com ajuda: monta a sequência usando dicas.",
+      "Aplica sozinho: monta a sequência sem dicas e explica a ordem."
+    ],
+    "discussion": [
+      "O que aconteceu quando a chave foi pega depois da porta?",
+      "Existe mais de uma sequência que resolve? Qual usa menos blocos?"
+    ]
+  }
+}
