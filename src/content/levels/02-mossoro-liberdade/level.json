@@ -23,22 +23,22 @@
   ],
   "locks": [
     {
-      "id": "tranca-nao",
+      "id": "tranca-ou",
       "label": "Tranca 1",
+      "ruleText": "Abre quando o Sino OU a Lamparina está ligado.",
+      "expr": { "op": "or", "args": [{ "op": "var", "name": "sino" }, { "op": "var", "name": "lamparina" }] }
+    },
+    {
+      "id": "tranca-nao",
+      "label": "Tranca 2",
       "ruleText": "Abre quando o Sino NÃO está ligado.",
       "expr": { "op": "not", "arg": { "op": "var", "name": "sino" } }
     },
     {
       "id": "tranca-e",
-      "label": "Tranca 2",
+      "label": "Tranca 3",
       "ruleText": "Abre quando a Lamparina E a Bandeira estão ligadas.",
       "expr": { "op": "and", "args": [{ "op": "var", "name": "lamparina" }, { "op": "var", "name": "bandeira" }] }
-    },
-    {
-      "id": "tranca-ou",
-      "label": "Tranca 3",
-      "ruleText": "Abre quando o Sino OU a Lamparina está ligado.",
-      "expr": { "op": "or", "args": [{ "op": "var", "name": "sino" }, { "op": "var", "name": "lamparina" }] }
     }
   ],
   "hints": [
@@ -50,7 +50,7 @@
     {
       "level": 2,
       "type": "visual",
-      "text": "Agora as trancas atualizam na hora quando você mexe nas alavancas. Observe o que acontece se você ligar o Sino."
+      "text": "Veja as letras A, B e C em cada tranca. Experimente ligar só o Sino, testar as trancas e observar a Tranca 1."
     },
     {
       "level": 3,

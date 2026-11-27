@@ -1,6 +1,7 @@
 import { logicLocksSpec } from '../../content/spec';
 import type { Level, LogicLocksLevel } from '../../content/types';
 import {
+  collectVars,
   evaluateLocks,
   formatExpr,
   initialSwitchState,
@@ -28,29 +29,37 @@ function renderLocksList(
   spec: LogicLocksSpec,
   evaluation: LogicEvalResult,
   labels: Record<string, string>,
-  showLiveStatus: boolean,
+  showStatus: boolean,
+  showSwitchBadges = false,
 ): string {
-  const vaultClass = evaluation.allOpen ? 'vault open' : 'vault closed';
-  const vaultTitle = evaluation.allOpen
+  const symbols = Object.fromEntries(spec.switches.map((s) => [s.id, s.symbol]));
+  const isOpen = showStatus && evaluation.allOpen;
+  const vaultClass = isOpen ? 'vault open' : 'vault closed';
+  const vaultTitle = isOpen
     ? '✓ Cofre aberto! Fragmento liberado!'
-    : showLiveStatus
+    : showStatus
       ? `Cofre trancado (${evaluation.openCount} de ${spec.locks.length} trancas abertas)`
       : 'Cofre trancado · ajuste as alavancas e teste';
 
   const items = spec.locks
     .map((lock, i) => {
       const res = evaluation.locks[i];
-      const open = Boolean(res?.open);
-      const statusKnown = showLiveStatus || evaluation.allOpen;
-      const cls = statusKnown ? (open ? 'lock-item open' : 'lock-item closed') : 'lock-item pending';
-      const badge = statusKnown ? (open ? '✓ Aberta' : '✗ Trancada') : '? Aguardando teste';
-      const icon = statusKnown && open ? LOCK_ICON_OPEN : LOCK_ICON_CLOSED;
+      const open = showStatus && Boolean(res?.open);
+      const cls = showStatus ? (open ? 'lock-item open' : 'lock-item closed') : 'lock-item pending';
+      const badge = showStatus ? (open ? '✓ Aberta' : '✗ Trancada') : '? Aguardando teste';
+      const icon = open ? LOCK_ICON_OPEN : LOCK_ICON_CLOSED;
       const formula = formatExpr(lock.expr, labels);
+      const refs = showSwitchBadges
+        ? [...new Set(collectVars(lock.expr))]
+            .map((id) => `<span class="sw-sym" aria-hidden="true">${esc(symbols[id] ?? id)}</span>`)
+            .join('')
+        : '';
       return `
         <li class="${cls}">
           <div class="lock-head">
             <span class="lock-icon">${icon}</span>
             <strong>${esc(lock.label)}</strong>
+            ${refs}
             <span class="lock-badge">${badge}</span>
           </div>
           <p class="lock-formula">${renderFormulaHtml(formula)}</p>
@@ -156,8 +165,13 @@ class LogicLocksView {
 
   private renderBoard(): void {
     const evaluation = evaluateLocks(this.spec, this.state);
-    const showLive = this.evaluated || this.hint >= 2;
-    $('#ll-vault', this.host).innerHTML = renderLocksList(this.spec, evaluation, this.labels, showLive);
+    $('#ll-vault', this.host).innerHTML = renderLocksList(
+      this.spec,
+      evaluation,
+      this.labels,
+      this.evaluated,
+      this.hint >= 2,
+    );
   }
 
   private renderSwitches(focusId?: string): void {
@@ -179,7 +193,7 @@ class LogicLocksView {
         this.startedAt ??= Date.now();
         this.state = toggleSwitch(this.state, sw.id);
         this.solved = false;
-        if (this.hint < 2) this.evaluated = false;
+        this.evaluated = false;
         $('#win', this.host).hidden = true;
         this.renderSwitches(sw.id);
         this.renderBoard();
