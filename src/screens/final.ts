@@ -41,7 +41,7 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
           <h3>${esc(level.reflection.question)}</h3>
           ${
             exp
-              ? `<p>Antes de responder, faça um teste com o seu próprio programa.</p>
+              ? `<p>Antes de responder, faça um teste com a sua própria solução.</p>
                  <div class="row"><button class="btn" id="exp" type="button">${esc(exp.buttonLabel(level))}</button></div>
                  <div class="board" id="expBoard" hidden><div id="expSvg"></div><p class="status" id="expTxt" role="status" aria-live="polite"></p></div>`
               : ''
@@ -55,7 +55,7 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
             <dt>Execuções com erro</dt><dd>${result.errors}</dd>
             <dt>Dicas abertas</dt><dd>${HINT_NAMES[result.hintLevel]}</dd>
             <dt>Copiou a solução</dt><dd>${result.usedSolution ? 'sim' : 'não'}</dd>
-            <dt>Blocos usados</dt><dd>${result.program.length} (mínimo ${result.minBlocks})</dd>
+            ${result.minBlocks > 0 ? `<dt>Blocos usados</dt><dd>${result.program.length} (mínimo ${result.minBlocks})</dd>` : ''}
             <dt>Tempo no puzzle</dt><dd>${mm} min ${ss} s</dd>
           </dl>
           <div style="margin-top:12px">

@@ -17,7 +17,23 @@ export const HINT_TITLES = {
   solution: 'Dica 3 · solução comentada',
 } as const;
 
-export const STEP_TITLES = ['História', 'Puzzle', 'Linha do tempo', 'Reflexão'] as const;
+export const STEP_TITLES = ['História', 'Puzzle', 'Atividade', 'Reflexão'] as const;
+
+export const MINIGAME_STEP_TITLE = {
+  timeline: 'Linha do tempo',
+  truefalse: 'Verdadeiro ou falso',
+} as const;
+
+export const logicMsg = {
+  hello: 'Oi! Leia as regras de cada tranca, ajuste as alavancas e aperte Testar trancas.',
+  reset: 'Voltei as alavancas para o começo.',
+  win: 'Consegui! Todas as trancas abriram e o fragmento do mapa é nosso.',
+  stillClosed: (open: number, total: number, closed: string[]) =>
+    `${open} de ${total} trancas abriram. Ainda falta abrir: ${closed.join(', ')}.`,
+  experimentSameResult: 'Mesmo mudando essa alavanca, todas as trancas continuaram abertas.',
+  experimentClosed: (swLabel: string, nowOn: boolean, closed: string[]) =>
+    `Com "${swLabel}" ${nowOn ? 'ligada' : 'desligada'}, fechou: ${closed.join(', ')}. Todas as regras precisam valer juntas.`,
+};
 
 export const msg = {
   hello: 'Oi! Eu sou o Caju. Monte os comandos e aperte Executar.',

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import level01 from './levels/01-natal-forte/level.json';
+import level02 from './levels/02-mossoro-liberdade/level.json';
 import { validateLevel } from './validate';
 
 const clone = () => structuredClone(level01) as Record<string, any>;
+const clone02 = () => structuredClone(level02) as Record<string, any>;
 
 const has = (errs: string[], part: string) => errs.some((e) => e.includes(part));
 
@@ -65,5 +67,31 @@ describe('validateLevel', () => {
     const l = clone();
     l.skills[0].code = 'abc';
     assert.ok(has(validateLevel(l), 'EF05CO04'));
+  });
+
+  it('aceita a fase 2 (logic-locks + truefalse)', () => {
+    assert.deepEqual(validateLevel(level02), []);
+  });
+
+  it('rejeita solução que não abre todas as trancas em logic-locks', () => {
+    const l = clone02();
+    l.solution = { sino: true, lamparina: true, bandeira: true };
+    l.solutionNotes[0].value = true;
+    assert.ok(has(validateLevel(l), 'não abre todas as trancas'));
+  });
+
+  it('rejeita estado inicial já resolvido em logic-locks', () => {
+    const l = clone02();
+    l.switches[1].initial = true;
+    l.switches[2].initial = true;
+    assert.ok(has(validateLevel(l), 'estado inicial'));
+  });
+
+  it('rejeita truefalse com todas as afirmações iguais', () => {
+    const l = clone02();
+    l.minigame.statements.forEach((s: { answer: boolean }) => {
+      s.answer = true;
+    });
+    assert.ok(has(validateLevel(l), 'verdadeira e uma falsa'));
   });
 });
