@@ -64,9 +64,9 @@
     "bandeira": true
   },
   "solutionNotes": [
-    { "switchId": "sino", "value": false, "text": "Desligado, para a Tranca 1 (NÃO Sino) continuar aberta." },
-    { "switchId": "lamparina", "value": true, "text": "Ligada, pois ajuda a abrir a Tranca 2 (E) e também abre a Tranca 3 (OU)." },
-    { "switchId": "bandeira", "value": true, "text": "Ligada junto com a Lamparina, para completar a Tranca 2 (E)." }
+    { "switchId": "sino", "value": false, "text": "Desligado, para a Tranca 2 (NÃO Sino) continuar aberta." },
+    { "switchId": "lamparina", "value": true, "text": "Ligada, pois ajuda a abrir a Tranca 3 (E) e também abre a Tranca 1 (OU)." },
+    { "switchId": "bandeira", "value": true, "text": "Ligada junto com a Lamparina, para completar a Tranca 3 (E)." }
   ],
   "minigame": {
     "type": "truefalse",
