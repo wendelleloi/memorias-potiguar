@@ -21,8 +21,8 @@ Duas ideias organizam tudo:
 
 1. **Núcleo puro.** `src/core/` contém as regras (andar, virar, pegar chave, validar vitória). Não sabe que existe tela.
    Por isso é rápido de testar (`npm test`) e a interface só "toca o filme" que o núcleo devolve.
-2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases (as Fases 1 e 3 usam
-   `program-grid`). Só uma mecânica nova exige código novo.
+2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases. Só uma mecânica nova exige
+   código novo (Fase 1: `program-grid`, Fase 2: `logic-locks`, Fase 3: `loop-track`).
 
 ## Fluxo de uma fase
 
@@ -40,7 +40,9 @@ fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HT
 - `run(spec, programa)` executa tudo e devolve um **trace**: lista de quadros `{ i, op, before, after, ev }`.
 - A interface anima o trace (execução normal) ou avança um quadro por clique ("Passo a passo").
 - `maxSteps` impede repetição infinita quando houver laços (Fase 3).
-- Quando o Blockly entrar (Fase 3), ele gerará uma **AST em JSON** que o interpretador entende. Nunca JavaScript executável.
+- Repetição e condição (Fase 3) vivem em outro núcleo, `core/track/`, que executa uma **AST em JSON**
+  (`repeat`, `ifSalt`, `forward`, `collect`) e devolve um trace com o caminho de cada bloco na árvore. Nunca JavaScript
+  executável. A Fase 3 usa um editor de blocos próprio (`engines/loop-track`); o Blockly só entra se um motor futuro precisar.
 
 ## Como criar um motor (ex.: `logic-locks`, Fase 2)
 

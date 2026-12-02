@@ -1,5 +1,6 @@
 import type { EngineId } from '../content/types';
 import { logicLocksEngine } from './logic-locks';
+import { loopTrackEngine } from './loop-track';
 import { programGridEngine } from './program-grid';
 import type { PuzzleEngine } from './types';
 
@@ -10,6 +11,7 @@ import type { PuzzleEngine } from './types';
 const ENGINES: Record<EngineId, PuzzleEngine> = {
   'program-grid': programGridEngine,
   'logic-locks': logicLocksEngine,
+  'loop-track': loopTrackEngine,
 };
 
 export const getEngine = (id: EngineId): PuzzleEngine => ENGINES[id];

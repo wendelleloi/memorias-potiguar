@@ -80,6 +80,17 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
         showStory();
       },
       onCredits: showCredits,
+      // `import.meta.env.DEV` é false no `npm run build`: o atalho não vai para a versão publicada.
+      dev: import.meta.env.DEV
+        ? {
+            levels: levels.map((l) => ({ title: l.title, order: l.order })),
+            onPick: (i) => {
+              levelIndex = i;
+              result = null;
+              showStory();
+            },
+          }
+        : undefined,
     });
     focusHeading();
   }

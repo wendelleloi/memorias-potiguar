@@ -1,4 +1,5 @@
 import type { Minigame } from '../content/types';
+import { mountMath } from './math';
 import { mountTimeline } from './timeline';
 import { mountTrueFalse } from './truefalse';
 import type { MinigameContext } from './types';
@@ -10,6 +11,8 @@ export function mountMinigame(host: HTMLElement, spec: Minigame, ctx: MinigameCo
       return mountTimeline(host, spec, ctx);
     case 'truefalse':
       return mountTrueFalse(host, spec, ctx);
+    case 'math':
+      return mountMath(host, spec, ctx);
   }
 }
 export type { MinigameContext } from './types';

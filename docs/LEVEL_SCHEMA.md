@@ -10,12 +10,13 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (`program-grid` ou `logic-locks`). |
+| `engine` | texto | Motor implementado (`program-grid`, `logic-locks` ou `loop-track`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
 | `interdisciplinary` | lista | Ex.: `["História"]`. |
 | `story.intro` | lista de textos | Parágrafos curtos. |
+| `story.dialogue` | objeto (opcional) | Fala de um personagem: `{ who, avatar, text }`. `avatar` é `caju` ou `salino`. Mesma regra de 25 palavras por frase. |
 | `story.place` | texto | História local, 30 a 60 s de leitura. |
 | `goal` | texto | Objetivo do puzzle em uma frase. |
 | `hints` | 3 itens | `level` 1 `concept`, 2 `visual`, 3 `solution`. A dica 1 nunca entrega a resposta. |
@@ -76,6 +77,56 @@ Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
 ```
 
 `statements` precisa de ao menos 2 afirmações, contendo pelo menos uma verdadeira (`true`) e uma falsa (`false`).
+
+## Minijogo `math`
+
+```json
+{
+  "type": "math",
+  "instruction": "O caminhão precisa levar 24 sacas. O carrinho leva 6 sacas por viagem. Quantas viagens ele faz?",
+  "source": "Fonte dos fatos da fase. Os números do problema podem ser inventados, diga isso.",
+  "total": 24,
+  "groupSize": 6,
+  "itemName": "sacas",
+  "groupName": "viagem",
+  "groupNamePlural": "viagens"
+}
+```
+
+O aluno divide `total` por `groupSize` olhando o desenho (uma linha por grupo) e depois confere pela multiplicação.
+`total` deve ser divisível por `groupSize`, ter no máximo 60 e dar de 2 a 10 grupos.
+
+## Motor `loop-track`
+
+Um carrinho anda por uma fila de tanques e coleta sal. O aluno monta um programa em árvore com blocos que podem ficar
+dentro de outros (`repeat` e `ifSalt`).
+
+```json
+{
+  "track": { "tanks": ".TT.T.T." },
+  "legend": { ".": "tanque vazio", "T": "tanque com sal" },
+  "allowedBlocks": ["forward", "collect", "repeat", "ifSalt"],
+  "maxBlocks": 6,
+  "maxRepeat": 9,
+  "maxSteps": 100,
+  "goalCondition": { "type": "collectAll" },
+  "solution": [
+    { "op": "repeat", "times": 6, "body": [{ "op": "forward" }, { "op": "ifSalt", "then": [{ "op": "collect" }] }] }
+  ],
+  "solutionNotes": [{ "from": 0, "to": 0, "text": "Repita 6 vezes..." }]
+}
+```
+
+- `tanks`: um caractere por tanque. `.` vazio, `T` com sal. O carrinho começa no primeiro tanque e só anda para a direita.
+- Blocos: `forward` (andar 1 tanque), `collect` (coletar), `repeat` (`times` e `body`), `ifSalt` (`then`).
+- Vence quem coleta todo o sal (a execução para na hora). Passar do último tanque e coletar onde não há sal são erros
+  com mensagem própria.
+- `maxBlocks` conta todos os blocos, inclusive os de dentro. `solution` deve usar no máximo 70% dele.
+- `maxSteps` conta comandos executados e voltas de repetição.
+- O validador exige que a fase **precise** de `repeat` (o mesmo caminho bloco a bloco não pode caber em `maxBlocks`) e de
+  `ifSalt` (sem a condição a `solution` precisa falhar, esse é o erro instrutivo).
+- `solutionNotes`: `from` e `to` contam os blocos da `solution` em pré-ordem (o bloco, depois os filhos).
+- `reflection.experiment` pode ser `{ "type": "removeCondition" }`: roda o programa do aluno sem os "se houver sal".
 
 ## Motor `logic-locks`
 

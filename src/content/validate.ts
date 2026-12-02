@@ -1,9 +1,29 @@
-import { DIRS, OPS, evaluateLocks, initialSwitchState, parseGrid, run, type LogicExpr, type Op } from '../core';
-import { gridSpec, logicLocksSpec } from './spec';
-import type { LogicLocksLevel, ProgramGridLevel } from './types';
+import {
+  DIRS,
+  OPS,
+  TRACK_BLOCKS,
+  countBlocks,
+  evaluateLocks,
+  hasCondition,
+  initialSwitchState,
+  parseGrid,
+  parseTrack,
+  removeConditions,
+  run,
+  runTrack,
+  type LogicExpr,
+  type Op,
+  type TrackCmd,
+} from '../core';
+import { gridSpec, logicLocksSpec, trackSpec } from './spec';
+import type { LogicLocksLevel, LoopTrackLevel, ProgramGridLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track'];
+const AVATARS = ['caju', 'salino'];
+/** Limites do minijogo math: o desenho em grupos precisa caber na tela. */
+const MATH_MAX_TOTAL = 60;
+const MATH_MAX_GROUPS = 10;
 const GRID_CHARS = new Set(['#', '.', 'S', 'K', 'D', 'E']);
 const HINT_TYPES = ['concept', 'visual', 'solution'];
 /** Frases longas dificultam a leitura em voz alta no 5º ano. */
@@ -59,7 +79,18 @@ export function validateLevel(raw: unknown): string[] {
     err('story.intro deve ser uma lista de parágrafos.');
   }
   if (!isObj(l.story) || !isStr(l.story.place)) err('story.place é obrigatório.');
-  const texts: string[] = [l.goal, l.story?.place, ...(Array.isArray(l.story?.intro) ? l.story.intro : [])].filter(isStr);
+  if (isObj(l.story) && l.story.dialogue !== undefined) {
+    const d = l.story.dialogue;
+    if (!isObj(d) || !isStr(d.who) || !isStr(d.text) || !AVATARS.includes(d.avatar)) {
+      err(`story.dialogue precisa de who, text e avatar (${AVATARS.join(' ou ')}).`);
+    }
+  }
+  const texts: string[] = [
+    l.goal,
+    l.story?.place,
+    l.story?.dialogue?.text,
+    ...(Array.isArray(l.story?.intro) ? l.story.intro : []),
+  ].filter(isStr);
   texts.forEach((t) => longSentences(t).forEach((s) => err(`Frase longa demais (máx. ${MAX_WORDS_PER_SENTENCE} palavras): "${s.slice(0, 50)}…"`)));
 
   // Dicas
@@ -101,6 +132,8 @@ export function validateLevel(raw: unknown): string[] {
     if (st.length >= 2 && new Set(st.map((s) => s.answer)).size < 2) {
       err('minigame.statements deve ter ao menos uma afirmação verdadeira e uma falsa.');
     }
+  } else if (mg.type === 'math') {
+    validateMath(mg, err);
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -112,7 +145,142 @@ export function validateLevel(raw: unknown): string[] {
 
   if (l.engine === 'program-grid') validateProgramGrid(l, err);
   if (l.engine === 'logic-locks') validateLogicLocks(l, err);
+  if (l.engine === 'loop-track') validateLoopTrack(l, err);
   return errs;
+}
+
+function validateMath(mg: Obj, err: (m: string) => void): void {
+  if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+  else longSentences(mg.instruction).forEach((s) => err(`Frase longa demais no minijogo (máx. ${MAX_WORDS_PER_SENTENCE} palavras): "${s.slice(0, 50)}…"`));
+  if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos da fase.');
+  for (const f of ['itemName', 'groupName', 'groupNamePlural']) {
+    if (!isStr(mg[f])) err(`minigame.${f} é obrigatório.`);
+  }
+  if (!isPosInt(mg.total) || !isPosInt(mg.groupSize)) {
+    err('minigame.total e minigame.groupSize devem ser inteiros maiores que 0.');
+    return;
+  }
+  if (mg.groupSize < 2) err('minigame.groupSize deve ser pelo menos 2.');
+  if (mg.total > MATH_MAX_TOTAL) err(`minigame.total deve ser no máximo ${MATH_MAX_TOTAL}, para o desenho caber na tela.`);
+  if (mg.total % mg.groupSize !== 0) {
+    err(`minigame.total (${mg.total}) deve ser divisível por groupSize (${mg.groupSize}), sem resto.`);
+    return;
+  }
+  const groups = mg.total / mg.groupSize;
+  if (groups < 2 || groups > MATH_MAX_GROUPS) err(`A divisão deve dar de 2 a ${MATH_MAX_GROUPS} grupos (deu ${groups}).`);
+}
+
+/** Confere a forma de um programa em JSON (lista de blocos, possivelmente aninhados). */
+function validateTrackProgram(
+  list: unknown,
+  allowed: unknown[],
+  maxRepeat: number,
+  path: string,
+  err: (m: string) => void,
+): list is TrackCmd[] {
+  if (!Array.isArray(list)) {
+    err(`${path} deve ser uma lista de blocos.`);
+    return false;
+  }
+  let ok = true;
+  list.forEach((c: unknown, i) => {
+    const p = `${path}[${i}]`;
+    if (!isObj(c) || !TRACK_BLOCKS.includes(c.op)) {
+      err(`${p}.op deve ser um destes: ${TRACK_BLOCKS.join(', ')}.`);
+      ok = false;
+      return;
+    }
+    if (!allowed.includes(c.op)) {
+      err(`${p} usa "${c.op}", que não está em allowedBlocks.`);
+      ok = false;
+    }
+    if (c.op === 'repeat') {
+      if (!Number.isInteger(c.times) || c.times < 1 || c.times > maxRepeat) {
+        err(`${p}.times deve ser um inteiro de 1 a ${maxRepeat} (maxRepeat).`);
+        ok = false;
+      }
+      if (!validateTrackProgram(c.body, allowed, maxRepeat, `${p}.body`, err)) ok = false;
+    }
+    if (c.op === 'ifSalt' && !validateTrackProgram(c.then, allowed, maxRepeat, `${p}.then`, err)) ok = false;
+  });
+  return ok;
+}
+
+function validateLoopTrack(l: Obj, err: (m: string) => void): void {
+  const tanks: unknown = l.track?.tanks;
+  if (typeof tanks !== 'string') err('track.tanks deve ser um texto, ex.: ".TT.T.T." (. vazio, T com sal).');
+  else {
+    try {
+      parseTrack({ tanks });
+    } catch (e) {
+      err((e as Error).message);
+    }
+  }
+  if (!isObj(l.legend)) err('legend é obrigatório.');
+  if (!isPosInt(l.maxBlocks)) err('maxBlocks deve ser um inteiro maior que 0.');
+  if (!isPosInt(l.maxSteps)) err('maxSteps deve ser um inteiro maior que 0.');
+  if (!isPosInt(l.maxRepeat)) err('maxRepeat deve ser um inteiro maior que 0.');
+  if (!isObj(l.goalCondition) || l.goalCondition.type !== 'collectAll') err('goalCondition deve ser { "type": "collectAll" }.');
+  const allowed: unknown[] = Array.isArray(l.allowedBlocks) ? l.allowedBlocks : [];
+  if (allowed.length === 0 || !allowed.every((o) => TRACK_BLOCKS.includes(o as never))) {
+    err(`allowedBlocks deve usar só: ${TRACK_BLOCKS.join(', ')}.`);
+  }
+  if (
+    isObj(l.reflection) &&
+    isObj(l.reflection.experiment) &&
+    l.reflection.experiment.type !== 'removeCondition'
+  ) {
+    err('reflection.experiment deve ser { "type": "removeCondition" } neste motor.');
+  }
+
+  const sol: unknown = l.solution;
+  if (!Array.isArray(sol) || sol.length === 0) {
+    err('solution é obrigatória.');
+    return;
+  }
+  const maxRepeat = isPosInt(l.maxRepeat) ? l.maxRepeat : 1;
+  if (!validateTrackProgram(sol, allowed, maxRepeat, 'solution', err)) return;
+
+  const blocks = countBlocks(sol);
+  if (isPosInt(l.maxBlocks) && blocks > Math.floor(l.maxBlocks * 0.7)) {
+    err(`solution (${blocks} blocos) deve usar no máximo 70% de maxBlocks (${Math.floor(l.maxBlocks * 0.7)}).`);
+  }
+  if (typeof tanks === 'string' && isPosInt(l.maxSteps)) {
+    try {
+      const spec = trackSpec(l as LoopTrackLevel);
+      const result = runTrack(spec, sol);
+      if (result.status !== 'success') err(`A solution não vence a fase (resultado: ${result.status}).`);
+      else {
+        // O aluno só aprende a repetir se escrever bloco a bloco não couber no limite.
+        const flat = result.trace.filter((t) => t.op !== 'ifSalt').length;
+        if (allowed.includes('repeat') && isPosInt(l.maxBlocks) && flat <= l.maxBlocks) {
+          err(`A fase não exige "repita": o mesmo caminho bloco a bloco usa ${flat} blocos e maxBlocks é ${l.maxBlocks}. Reduza maxBlocks.`);
+        }
+        // Erro instrutivo: sem a condição, coletar num tanque vazio precisa falhar.
+        if (allowed.includes('ifSalt')) {
+          if (!hasCondition(sol)) err('A solution deve usar "ifSalt", já que ele está em allowedBlocks.');
+          else if (runTrack(spec, removeConditions(sol)).status === 'success') {
+            err('Sem o "ifSalt" a solution também vence: a condição não é necessária. Mude a pista.');
+          }
+        }
+      }
+    } catch (e) {
+      err(`Não foi possível executar a solution: ${(e as Error).message}`);
+      return;
+    }
+  }
+
+  // solutionNotes cobrem todos os blocos em pré-ordem, sem buracos nem sobreposição.
+  const notes: Obj[] = Array.isArray(l.solutionNotes) ? l.solutionNotes : [];
+  let next = 0;
+  for (const n of notes) {
+    if (!isObj(n) || !isStr(n.text) || n.from !== next || !Number.isInteger(n.to) || n.to < n.from) {
+      err(`solutionNotes deve cobrir os blocos em ordem (pré-ordem); esperado começar em ${next}.`);
+      return;
+    }
+    next = n.to + 1;
+  }
+  if (next !== blocks) err(`solutionNotes cobre ${next} de ${blocks} blocos da solution.`);
 }
 
 function validatePhoto(p: unknown, err: (m: string) => void): void {

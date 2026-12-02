@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "03-macau-guamare",
+  "engine": "loop-track",
+  "order": 3,
+  "title": "O sal e o vento",
+  "city": "Macau e Guamaré",
+  "skills": [{ "code": "EF05CO04", "label": "Repetição e condição", "verify": true }],
+  "interdisciplinary": ["Matemática", "Geografia"],
+  "story": {
+    "intro": [
+      "O terceiro fragmento do Mapa-Memória caiu no meio das salinas. O carrinho de sal pode buscá-lo, mas precisa de um programa."
+    ],
+    "dialogue": {
+      "who": "Seu Salino",
+      "avatar": "salino",
+      "text": "Escrever “andar” vinte vezes cansa. Que tal mandar o carrinho repetir?"
+    },
+    "place": "O Rio Grande do Norte produz cerca de 95% do sal marinho do Brasil. A água do mar passa por vários tanques, e o sol e o vento secam a água. Sobra o sal. O estado também está entre os maiores produtores de energia eólica do país. Em Guamaré, na Costa Branca, há salinas e parques eólicos."
+  },
+  "goal": "Programe o carrinho para coletar o sal de todos os tanques. Use poucos blocos.",
+  "track": { "tanks": ".TT.T.T." },
+  "legend": {
+    ".": "tanque vazio",
+    "T": "tanque com sal"
+  },
+  "allowedBlocks": ["forward", "collect", "repeat", "ifSalt"],
+  "maxBlocks": 6,
+  "maxRepeat": 9,
+  "maxSteps": 100,
+  "goalCondition": { "type": "collectAll" },
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Escrever “andar” muitas vezes cansa. O bloco “repita” manda o carrinho refazer o que está dentro dele. E nem todo tanque tem sal."
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "O pontilhado mostra o caminho. Em cada tanque o carrinho faz a mesma coisa: anda e olha se há sal. Quantos tanques ele percorre?"
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é uma solução comentada. Depois de ler, tente montar de novo sem olhar."
+    }
+  ],
+  "solution": [
+    {
+      "op": "repeat",
+      "times": 6,
+      "body": [{ "op": "forward" }, { "op": "ifSalt", "then": [{ "op": "collect" }] }]
+    }
+  ],
+  "solutionNotes": [
+    { "from": 0, "to": 0, "text": "Repita 6 vezes: o carrinho passa do tanque 1 ao tanque 7, onde está o último sal." },
+    { "from": 1, "to": 1, "text": "Dentro do repita, anda um tanque." },
+    { "from": 2, "to": 3, "text": "Se houver sal, coleta. Nos tanques vazios, o carrinho não coleta e segue em frente." }
+  ],
+  "minigame": {
+    "type": "math",
+    "instruction": "O caminhão precisa levar 24 sacas. O carrinho leva 6 sacas por viagem. Quantas viagens ele faz?",
+    "source": "Fatos da fase: Agro em Campo (agroemcampo.ig.com.br, 2026, sal marinho do RN e Macau) e g1 RN (18 jan. 2026, energia eólica no RN, dados da Aneel). Os números do problema de matemática são inventados.",
+    "total": 24,
+    "groupSize": 6,
+    "itemName": "sacas",
+    "groupName": "viagem",
+    "groupNamePlural": "viagens"
+  },
+  "reflection": {
+    "question": "O que muda se eu tirar o “se houver sal”?",
+    "prompt": "Explique para um colega por que o carrinho precisa olhar antes de coletar e para que serve o bloco “repita”.",
+    "experiment": { "type": "removeCondition" }
+  },
+  "album": {
+    "title": "Salinas de Macau",
+    "art": "macau-guamare",
+    "text": "O Rio Grande do Norte produz cerca de 95% do sal marinho do Brasil. Macau e Mossoró, juntas, respondem por mais de 60%. O sal aparece quando o sol e o vento secam a água do mar, tanque após tanque. O vento também gera energia, como nos parques de Guamaré."
+  },
+  "photo": {
+    "file": "03-macau-guamare.jpg",
+    "alt": "Vista aérea de Macau: ruas e telhados da cidade entre um rio e grandes tanques de salinas, azuis e brancos. A palavra MACAU aparece sobre a foto.",
+    "author": "ArtSal - Flor De Sal",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:MACAU_RN.jpg"
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: diz que o bloco “repita” executa os mesmos comandos várias vezes.",
+      "Aplica com ajuda: monta o laço e a condição usando as dicas.",
+      "Aplica sozinho: resolve com poucos blocos e explica por que a condição é necessária."
+    ],
+    "discussion": [
+      "Quantos blocos o “repita” economizou nesta fase?",
+      "O que acontece se o carrinho tenta coletar num tanque sem sal?",
+      "Que conta mostra que 4 viagens levam as 24 sacas?"
+    ]
+  }
+}

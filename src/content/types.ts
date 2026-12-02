@@ -1,4 +1,4 @@
-import type { Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
+import type { Dir, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -6,7 +6,7 @@ import type { Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid' | 'logic-locks';
+export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -52,12 +52,33 @@ export interface TrueFalseMinigame {
   statements: TrueFalseStatement[];
 }
 
-/** Acrescente aqui novos tipos de minijogo (math, memory...). */
-export type Minigame = TimelineMinigame | TrueFalseMinigame;
+/** Problema de divisão com desenho em grupos. A conferência é feita pela multiplicação. */
+export interface MathMinigame {
+  type: 'math';
+  /** Enunciado completo, lido em voz alta. */
+  instruction: string;
+  /** Fonte aberta dos fatos da fase (os números do problema são inventados). Obrigatória. */
+  source: string;
+  /** Total de itens (dividendo). Precisa ser divisível por groupSize. */
+  total: number;
+  /** Itens por grupo (divisor). */
+  groupSize: number;
+  /** Nome dos itens no plural, ex.: `sacas`. */
+  itemName: string;
+  /** Nome do grupo no singular, ex.: `viagem`. */
+  groupName: string;
+  /** Nome do grupo no plural, ex.: `viagens`. */
+  groupNamePlural: string;
+}
+
+/** Acrescente aqui novos tipos de minijogo (memory...). */
+export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame;
 
 export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
-  | { type: 'flipSwitch'; switchId: string };
+  | { type: 'flipSwitch'; switchId: string }
+  /** Roda o programa do aluno sem os blocos "se houver sal" (motor loop-track). */
+  | { type: 'removeCondition' };
 
 /**
  * Foto real do lugar, com crédito. O arquivo fica em public/fotos/ e é servido pelo próprio jogo (funciona offline).
@@ -75,6 +96,14 @@ export interface Photo {
   url: string;
 }
 
+/** Fala de um personagem na tela de história. */
+export interface StoryDialogue {
+  who: string;
+  /** Qual rosto aparece (veja AVATARS em src/ui/art.ts). */
+  avatar: 'caju' | 'salino';
+  text: string;
+}
+
 export interface LevelBase {
   schemaVersion: 1;
   /** NN-cidade-tema, igual ao nome da pasta. */
@@ -85,7 +114,7 @@ export interface LevelBase {
   city: string;
   skills: SkillRef[];
   interdisciplinary: string[];
-  story: { intro: string[]; place: string };
+  story: { intro: string[]; place: string; dialogue?: StoryDialogue };
   goal: string;
   hints: [Hint, Hint, Hint];
   minigame: Minigame;
@@ -131,4 +160,22 @@ export interface LogicLocksLevel extends LevelBase {
   solutionNotes: LogicSolutionNote[];
 }
 
-export type Level = ProgramGridLevel | LogicLocksLevel;
+export interface LoopTrackLevel extends LevelBase {
+  engine: 'loop-track';
+  /** Um caractere por tanque: "." vazio, "T" com sal. O carrinho começa no primeiro tanque. */
+  track: { tanks: string };
+  legend: Record<string, string>;
+  allowedBlocks: TrackBlockKind[];
+  /** Limite de blocos, contando os que ficam dentro de outros. */
+  maxBlocks: number;
+  /** Maior número aceito no bloco "repita". */
+  maxRepeat: number;
+  maxSteps: number;
+  goalCondition: { type: 'collectAll' };
+  /** Obrigatória e verificada nos testes: precisa vencer a fase. */
+  solution: TrackCmd[];
+  /** `from` e `to` contam os blocos da solution em pré-ordem (o bloco, depois os filhos). */
+  solutionNotes: SolutionNote[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel;

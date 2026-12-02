@@ -2,7 +2,7 @@
  * Textos de interface que professores podem querer ajustar. Mantenha frases curtas (leitura em voz alta).
  * Textos de cada fase ficam no level.json; aqui ficam só os textos comuns a todas.
  */
-import type { Op } from '../core';
+import type { Op, TrackBlockKind } from '../core';
 
 export const BLOCKS: Record<Op, { label: string; short: string; cls: 'move' | 'turn' | 'act' }> = {
   forward: { label: 'Andar', short: 'Andar', cls: 'move' },
@@ -22,7 +22,69 @@ export const STEP_TITLES = ['História', 'Puzzle', 'Atividade', 'Reflexão'] as 
 export const MINIGAME_STEP_TITLE = {
   timeline: 'Linha do tempo',
   truefalse: 'Verdadeiro ou falso',
+  math: 'Matemática',
 } as const;
+
+/** Blocos do carrinho de sal (motor loop-track), com a categoria da paleta e a classe de cor. */
+export const TRACK_BLOCKS_INFO: Record<
+  TrackBlockKind,
+  { label: string; category: 'move' | 'loop' | 'cond' | 'act'; cls: 'move' | 'loop' | 'cond' | 'act' }
+> = {
+  forward: { label: 'andar 1 tanque', category: 'move', cls: 'move' },
+  repeat: { label: 'repita', category: 'loop', cls: 'loop' },
+  ifSalt: { label: 'se houver sal, então', category: 'cond', cls: 'cond' },
+  collect: { label: 'coletar', category: 'act', cls: 'act' },
+};
+
+export const TRACK_CATEGORIES = [
+  { id: 'move', label: 'Movimento' },
+  { id: 'loop', label: 'Repetição' },
+  { id: 'cond', label: 'Condição' },
+  { id: 'act', label: 'Ações' },
+] as const;
+
+/** Nome falado de um bloco do carrinho. */
+export const trackBlockName = (cmd: { op: TrackBlockKind; times?: number }): string =>
+  cmd.op === 'repeat' ? `repita ${cmd.times ?? 1} ${cmd.times === 1 ? 'vez' : 'vezes'}` : TRACK_BLOCKS_INFO[cmd.op].label;
+
+export const trackMsg = {
+  hello: 'Oi! Eu sou o Seu Salino. Monte o programa do carrinho e aperte Executar.',
+  empty: 'Me dê pelo menos um bloco.',
+  full: 'O programa já está cheio. Tente usar menos blocos.',
+  reset: 'Voltei o carrinho ao primeiro tanque.',
+  work: (blocks: number, work: number) => `Com ${blocks} blocos você faz o trabalho de ${work}. Experimente!`,
+  forward: 'Andando um tanque…',
+  collect: 'Coletei o sal!',
+  checkYes: 'Tem sal aqui.',
+  checkNo: 'Não tem sal aqui. Passo adiante.',
+  win: 'Consegui! Todo o sal foi coletado e o fragmento do mapa apareceu.',
+  bump: (n: number) => `O carrinho passou do último tanque no passo ${n}. Repita menos vezes.`,
+  empty_tank: (tank: number) =>
+    `Não há sal no tanque ${tank}. Use “se houver sal” para coletar só onde tem.`,
+  limit: 'Foram passos demais. Tente repetir menos vezes.',
+  incomplete: (taken: number, total: number) =>
+    `Terminei os blocos, mas só coletei ${taken} de ${total}. Falta sal. Será que repetiu vezes suficientes?`,
+  experimentSame: 'Dessa vez também deu certo, mesmo sem a condição.',
+  experimentEmpty: (tank: number) =>
+    `Sem o “se houver sal”, o carrinho tentou coletar no tanque ${tank}, onde não há sal. A condição escolhe quando coletar.`,
+  experimentOther: 'O resultado mudou: o carrinho não coletou todo o sal.',
+  experimentNone: 'Seu programa não tinha “se houver sal”. Tente de novo com a condição para ver a diferença.',
+};
+
+export const mathMsg = {
+  hello: 'Conte as linhas do desenho. Cada linha é uma viagem.',
+  keypad: 'Teclado numérico',
+  erase: 'Apagar',
+  check: 'Conferir',
+  needNumber: 'Digite um número antes de conferir.',
+  wrongDivide: 'Ainda não. Conte quantas linhas aparecem no desenho.',
+  wrongMultiply: 'Quase. Some o total de cada linha, ou use a tabuada.',
+  closeTheBill: (groups: number, groupPlural: string, size: number, items: string) =>
+    `Isso! Agora feche a conta: ${groups} ${groupPlural} × ${size} ${items} = ?`,
+  done: (groups: number, size: number, total: number) =>
+    `Fechou! ${groups} × ${size} = ${total}. A multiplicação confere a divisão.`,
+  caption: (group: string, size: number, items: string) => `Cada linha mostra 1 ${group} com ${size} ${items}.`,
+};
 
 export const logicMsg = {
   hello: 'Oi! Leia as regras de cada tranca, ajuste as alavancas e aperte Testar trancas.',

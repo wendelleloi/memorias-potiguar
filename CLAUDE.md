@@ -35,6 +35,7 @@ REA (Recurso Educacional Aberto) em HTML/TypeScript: jogo de puzzles de **Pensam
 - **Fase nova:** use a skill `level-designer` (se disponível) ou siga `docs/LEVEL_SCHEMA.md`. Crie a pasta, registre em
   `src/content/levels/index.ts`, rode `npm run validate:levels` e `npm test`.
 - **Motor novo:** `docs/ARCHITECTURE.md`, seção "Como criar um motor". Comece pelo núcleo em `src/core/` com testes.
+  Motores atuais: `program-grid`, `logic-locks`, `loop-track`.
 - **Minijogo novo:** acrescente o tipo em `content/types.ts` (`Minigame`), implemente em `src/minigames/` e adicione o
   `case` em `minigames/index.ts`. Estenda o validador.
 
