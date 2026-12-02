@@ -240,10 +240,12 @@ class ProgramGridView {
     this.busy = false;
   }
 
-  private playEntry(e: TraceEntry): void {
+  /** Mostra um passo no tabuleiro. `narrate` só no passo a passo: na execução contínua o Caju fala só no fim. */
+  private playEntry(e: TraceEntry, narrate: boolean): void {
     const block = this.program[e.i];
     if (block) this.markChip(block.id, 'run');
     this.board.apply(e);
+    if (!narrate) return;
     if (e.ev.type === 'pick') this.say(msg.pick);
     else if (e.ev.type === 'nothing') this.say(msg.nothing);
     else if (e.ev.type !== 'bump') this.say(msg.running(BLOCKS[e.op].label));
@@ -281,10 +283,13 @@ class ProgramGridView {
     this.attempts++;
     this.busy = true;
     this.startedAt ??= Date.now();
+    // Sem narração durante a execução contínua: limpa a fala anterior e o Caju só fala no fim.
+    $('#bubble-txt', this.host).textContent = '';
+    $('#bubble', this.host).className = 'bubble';
     this.updateButtons();
     for (const e of result.trace) {
       if (token !== this.token) return;
-      this.playEntry(e);
+      this.playEntry(e, false);
       await sleep(prefersReducedMotion() ? 150 : 520);
     }
     if (token === this.token) this.finish(result);
@@ -302,7 +307,7 @@ class ProgramGridView {
     const st = this.stepper;
     const entry = st.result.trace[st.k];
     if (entry) {
-      this.playEntry(entry);
+      this.playEntry(entry, true);
       st.k++;
     }
     if (st.k >= st.result.trace.length) {
