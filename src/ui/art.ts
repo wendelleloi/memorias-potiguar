@@ -117,12 +117,30 @@ const BRISA = `
 
 export const brisaIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${BRISA}</svg>`;
 
+/** Vigia Lume, o guarda do Farol da Memória (Fase 6): quepe azul, barba branca e lampião. */
+const LUME = `
+  <circle cx="32" cy="32" r="32" fill="#1F3A5F"/>
+  <path d="M12 64 C12 50 22 46 32 46 C42 46 52 50 52 64Z" fill="#F5EFE0"/>
+  <path d="M28 50 H36 V64 H28Z" fill="#1F3A5F"/>
+  <circle cx="32" cy="34" r="13" fill="#D9A37E"/>
+  <path d="M20 36 C22 50 42 50 44 36 C40 42 24 42 20 36Z" fill="#fff" stroke="#C9C9C9" stroke-width="1"/>
+  <circle cx="27" cy="32" r="1.8" fill="#2B2E32"/><circle cx="37" cy="32" r="1.8" fill="#2B2E32"/>
+  <path d="M28 39 Q32 41 36 39" fill="none" stroke="#7A3F1E" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18 24 H46 L44 18 C40 12 24 12 20 18Z" fill="#14304F" stroke="#0A1B2E" stroke-width="1.5"/>
+  <rect x="16" y="23" width="32" height="4" rx="2" fill="#0A1B2E"/>
+  <circle cx="32" cy="19" r="2.5" fill="#FFC93C"/>
+  <rect x="48" y="44" width="10" height="13" rx="2" fill="#FFC93C" stroke="#7A5A00" stroke-width="1.5"/>
+  <path d="M50 44 Q53 38 56 44" fill="none" stroke="#7A5A00" stroke-width="1.5"/>`;
+
+export const lumeIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${LUME}</svg>`;
+
 /** Rosto de quem fala na tela de história (campo `story.dialogue.avatar`). */
 export const AVATARS: Record<AvatarId, () => string> = {
   caju: bubbleIcon,
   salino: salinoIcon,
   linha: linhaIcon,
   brisa: brisaIcon,
+  lume: lumeIcon,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();
@@ -225,3 +243,18 @@ const litoralSul = (): string => `<svg viewBox="0 0 320 200" role="img" aria-lab
     <path d="M0 176Q20 168 40 176T80 176T120 176T160 176" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></svg>`;
 
 ALBUM_ART['litoral-sul'] = litoralSul;
+
+const faroMemoria = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração do Farol da Memória aceso no alto de uma duna, à noite, com o mar e estrelas">
+    <rect width="320" height="200" fill="#1F3A5F"/>
+    <g fill="#FFE9A8">${[[30, 30], [70, 55], [120, 22], [250, 30], [290, 70], [210, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>
+    <path d="M168 60 L320 20 V100Z" fill="#FFE9A8" opacity=".35"/>
+    <path d="M152 60 L0 30 V96Z" fill="#FFE9A8" opacity=".25"/>
+    <path d="M0 160 Q90 110 180 130 T320 150 V200 H0Z" fill="#E7C98C"/>
+    <rect y="170" width="320" height="30" fill="#0B4F5C"/>
+    <path d="M144 138 L150 70 H170 L176 138Z" fill="#fff" stroke="#525F69" stroke-width="2"/>
+    <path d="M147 108 H173 M148 90 H172" stroke="#C93D1B" stroke-width="8"/>
+    <rect x="148" y="52" width="24" height="18" rx="3" fill="#FFC93C" stroke="#7A5A00" stroke-width="2"/>
+    <path d="M144 52 L160 38 L176 52Z" fill="#C93D1B" stroke="#7A2411" stroke-width="2"/>
+    <path d="M0 184Q20 176 40 184T80 184T120 184T160 184T200 184T240 184T280 184T320 184" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></svg>`;
+
+ALBUM_ART['farol-memoria'] = faroMemoria;

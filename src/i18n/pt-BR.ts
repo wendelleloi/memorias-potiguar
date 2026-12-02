@@ -25,6 +25,7 @@ export const MINIGAME_STEP_TITLE = {
   math: 'Matemática',
   memory: 'Memória',
   'graph-count': 'Contar o grafo',
+  flowchart: 'Fluxograma',
 } as const;
 
 /** Blocos do carrinho de sal (motor loop-track), com a categoria da paleta e a classe de cor. */
@@ -150,7 +151,7 @@ export const mapText = {
   lockedHelp: (order: number) => `Termine a Fase ${order - 1} para abrir.`,
   play: (order: number, city: string) => `Jogar a Fase ${order}, ${city}`,
   summary: (done: number, total: number) => `Você concluiu ${done} de ${total} fases.`,
-  next: 'Próximas fases chegam em breve.',
+  next: 'Termine as seis fases para reacender o Farol da Memória.',
   reset: 'Apagar meu progresso',
   resetTitle: 'Apagar o progresso?',
   resetText: 'O mapa volta ao começo, só com a Fase 1 aberta. Isso não pode ser desfeito.',
@@ -227,4 +228,63 @@ export const graphCountText = {
   unpluggedTitle: 'Atividade desplugada',
   print: 'Imprimir atividade',
   next: 'Continuar',
+};
+
+/** Nome de cada habilidade da jornada (motor decompose). */
+export const SKILL_KIND_LABEL = {
+  sequencia: 'Sequência',
+  logica: 'Lógica',
+  lista: 'Lista',
+  grafo: 'Grafo',
+} as const;
+
+/** Falas do Vigia Lume no motor decompose (Fase 6). */
+export const decomposeMsg = {
+  hello: 'Oi! Sou o Vigia Lume. Um problema grande fica fácil quando a gente quebra em partes.',
+  classifyTitle: 'Passo 1: quebre o problema',
+  classifyHelp: 'Para cada parte, escolha a habilidade que ela usa.',
+  classifyCheck: 'Conferir as partes',
+  choose: 'Escolha…',
+  classifyMissing: 'Escolha uma habilidade para cada parte antes de conferir.',
+  classifyWrong: (n: number) =>
+    `${n === 1 ? 'Uma parte ainda não combina' : `${n} partes ainda não combinam`}. Pense: tem ordem? Tem condição? Tem posições? Tem caminhos?`,
+  classifyOk: 'Todas as partes estão certas! Agora, resolva cada uma.',
+  solveTitle: 'Passo 2: resolva cada parte',
+  orderCheck: 'Conferir a ordem',
+  orderWrong: (n: number) => `${n === 1 ? 'Uma posição está trocada' : `${n} posições estão trocadas`}. Use as setas.`,
+  partDone: (title: string) => `${title}: resolvida!`,
+  win: 'As quatro partes estão resolvidas. O Farol da Memória acendeu!',
+};
+
+/** Textos do minijogo flowchart. */
+export const flowText = {
+  title: 'Monte o fluxograma',
+  start: 'Início',
+  end: 'Fim',
+  up: 'Subir',
+  down: 'Descer',
+  check: 'Conferir o fluxograma',
+  wrong: (n: number) => `${n === 1 ? 'Uma etapa está fora do lugar' : `${n} etapas estão fora do lugar`}. O que precisa vir antes?`,
+  done: 'Fluxograma certo! Cada etapa depende da anterior.',
+  moved: (text: string, pos: number) => `${text} foi para a posição ${pos}.`,
+  next: 'Continuar',
+  print: 'Imprimir fluxograma',
+};
+
+/** Tela do álbum e do trajeto (fechamento da jornada). */
+export const albumText = {
+  title: 'Álbum e trajeto',
+  intro: 'Cada fase concluída devolve uma história ao mapa. Veja o caminho que você fez pelo RN.',
+  routeTitle: 'Seu trajeto como grafo',
+  routeSummary: (n: number) =>
+    n === 0
+      ? 'Você ainda não concluiu nenhuma fase.'
+      : n === 1
+        ? 'Uma cidade (vértice) e nenhuma ligação ainda.'
+        : `${n} cidades (vértices) ligadas por ${n - 1} caminhos (arestas), na ordem em que você jogou.`,
+  restored: 'O mapa está restaurado! O Farol da Memória acendeu e o Apagão foi embora.',
+  cardsTitle: (done: number, total: number) => `Cartões do álbum (${done} de ${total})`,
+  locked: (order: number) => `Cartão da Fase ${order}: ainda não conquistado.`,
+  print: 'Imprimir o álbum',
+  open: 'Álbum e trajeto',
 };

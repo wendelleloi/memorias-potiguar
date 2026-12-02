@@ -1,4 +1,4 @@
-import type { Dir, GraphEdge, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
+import type { Dir, GraphEdge, SkillKind, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -6,7 +6,7 @@ import type { Dir, GraphEdge, ListMission, ListOp, LogicLock, LogicSwitch, Op, S
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track' | 'list-fair' | 'route-graph';
+export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track' | 'list-fair' | 'route-graph' | 'decompose';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -109,7 +109,33 @@ export interface GraphCountMinigame {
   unplugged: string;
 }
 
-export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame | MemoryMinigame | GraphCountMinigame;
+/** Etapa do fluxograma. Com `decision`, vira um losango de pergunta, com a saída "não" escrita. */
+export interface FlowStep {
+  text: string;
+  decision?: { no: string };
+}
+
+/** Monte o fluxograma: as etapas começam embaralhadas e o aluno as coloca em ordem entre o início e o fim. */
+export interface FlowchartMinigame {
+  type: 'flowchart';
+  instruction: string;
+  /** Fonte dos fatos citados (ou de onde vêm as etapas). Obrigatória. */
+  source: string;
+  start: string;
+  end: string;
+  /** Já na ordem correta. */
+  steps: FlowStep[];
+  /** Ordem inicial embaralhada: permutação dos índices de steps, nunca igual à correta. */
+  shuffle: number[];
+}
+
+export type Minigame =
+  | TimelineMinigame
+  | TrueFalseMinigame
+  | MathMinigame
+  | MemoryMinigame
+  | GraphCountMinigame
+  | FlowchartMinigame;
 
 export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
@@ -136,7 +162,7 @@ export interface Photo {
 }
 
 /** Rostos disponíveis na tela de história (veja AVATARS em src/ui/art.ts). */
-export type AvatarId = 'caju' | 'salino' | 'linha' | 'brisa';
+export type AvatarId = 'caju' | 'salino' | 'linha' | 'brisa' | 'lume';
 
 /** Fala de um personagem na tela de história. */
 export interface StoryDialogue {
@@ -257,4 +283,33 @@ export interface RouteGraphLevel extends LevelBase {
   solutionNotes: string[];
 }
 
-export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel | ListFairLevel | RouteGraphLevel;
+/** Tarefa de uma parte do problema (motor decompose). */
+export type DecomposeTask =
+  /** Colocar em ordem. `items` já está na ordem certa; `shuffle` é a ordem inicial. */
+  | { type: 'order'; question: string; items: string[]; shuffle: number[] }
+  /** Escolher uma opção. Exatamente uma é a certa; `feedback` explica cada uma. */
+  | { type: 'choice'; question: string; options: { text: string; correct: boolean; feedback: string }[] };
+
+export interface DecomposePart {
+  id: string;
+  /** Nome curto da parte, ex.: "A rota". */
+  title: string;
+  /** O que precisa ser feito, em uma ou duas frases. */
+  text: string;
+  /** Qual habilidade a parte usa. O aluno classifica cada parte antes de resolver. */
+  skill: SkillKind;
+  /** Por que é essa habilidade. Aparece quando o aluno acerta a classificação. */
+  why: string;
+  task: DecomposeTask;
+}
+
+export interface DecomposeLevel extends LevelBase {
+  engine: 'decompose';
+  /** O problema grande, em uma frase. */
+  problem: string;
+  parts: DecomposePart[];
+  /** Uma frase por parte, explicando a resposta (dica 3). */
+  solutionNotes: string[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel | ListFairLevel | RouteGraphLevel | DecomposeLevel;

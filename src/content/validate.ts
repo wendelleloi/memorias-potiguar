@@ -2,7 +2,10 @@ import {
   DIRS,
   OPS,
   TRACK_BLOCKS,
+  SKILL_KINDS,
   countBlocks,
+  isPermutation,
+  isSkillKind,
   countShortest,
   degree,
   isConnected,
@@ -29,8 +32,8 @@ import { graphSpec, gridSpec, listSpec, logicLocksSpec, trackSpec } from './spec
 import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair', 'route-graph'];
-const AVATARS = ['caju', 'salino', 'linha', 'brisa'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair', 'route-graph', 'decompose'];
+const AVATARS = ['caju', 'salino', 'linha', 'brisa', 'lume'];
 /** Limites do minijogo math: o desenho em grupos precisa caber na tela. */
 const MATH_MAX_TOTAL = 60;
 const MATH_MAX_GROUPS = 10;
@@ -148,6 +151,8 @@ export function validateLevel(raw: unknown): string[] {
     validateMemory(mg, err);
   } else if (mg.type === 'graph-count') {
     validateGraphCount(mg, err);
+  } else if (mg.type === 'flowchart') {
+    validateFlowchart(mg, err);
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -167,6 +172,7 @@ export function validateLevel(raw: unknown): string[] {
   if (l.engine === 'loop-track') validateLoopTrack(l, err);
   if (l.engine === 'list-fair') validateListFair(l, err);
   if (l.engine === 'route-graph') validateRouteGraph(l, err);
+  if (l.engine === 'decompose') validateDecompose(l, err);
   return errs;
 }
 
@@ -654,4 +660,66 @@ function errsInGraph(l: Obj): boolean {
   const g = l.graph;
   const ids = new Set<string>((g.vertices as Obj[]).map((v) => v?.id));
   return (g.edges as Obj[]).some((e) => !isObj(e) || !ids.has(e.a) || !ids.has(e.b) || !isPosInt(e.km)) || !ids.has(l.from) || !ids.has(l.to);
+}
+
+/** Confere `shuffle` de uma lista para ordenar: permutação dos índices e diferente da ordem certa. */
+function checkShuffle(shuffle: unknown, n: number, at: string, err: (m: string) => void): void {
+  if (!Array.isArray(shuffle) || !isPermutation(shuffle, n)) err(`${at}.shuffle deve ser uma permutação dos índices (0 a ${n - 1}).`);
+  else if (shuffle.every((v, i) => v === i)) err(`${at}.shuffle não pode já estar na ordem correta.`);
+}
+
+function validateFlowchart(mg: Obj, err: (m: string) => void): void {
+  if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+  if (!isStr(mg.source)) err('minigame.source é obrigatório.');
+  if (!isStr(mg.start) || !isStr(mg.end)) err('minigame.start e minigame.end são obrigatórios.');
+  const steps: Obj[] = Array.isArray(mg.steps) ? mg.steps : [];
+  if (steps.length < 3 || steps.length > 7) err('minigame.steps precisa de 3 a 7 etapas.');
+  steps.forEach((st, i) => {
+    if (!isObj(st) || !isStr(st.text)) return err(`minigame.steps[${i}] precisa de text.`);
+    longSentences(st.text).forEach((x) => err(`Frase longa demais no fluxograma: "${x.slice(0, 50)}…"`));
+    if (st.decision !== undefined && (!isObj(st.decision) || !isStr(st.decision.no))) {
+      err(`minigame.steps[${i}].decision precisa de no (o que fazer quando a resposta é não).`);
+    }
+  });
+  const texts = steps.map((st) => st?.text);
+  if (new Set(texts).size !== texts.length) err('minigame.steps tem etapas repetidas.');
+  checkShuffle(mg.shuffle, steps.length, 'minigame', err);
+}
+
+function validateDecompose(l: Obj, err: (m: string) => void): void {
+  if (!isStr(l.problem)) err('problem é obrigatório: o problema grande, em uma frase.');
+  const parts: Obj[] = Array.isArray(l.parts) ? l.parts : [];
+  if (parts.length < 2 || parts.length > SKILL_KINDS.length) err(`parts precisa de 2 a ${SKILL_KINDS.length} partes.`);
+  parts.forEach((p, i) => {
+    const at = `parts[${i}]`;
+    if (!isObj(p) || !isStr(p.id) || !isStr(p.title) || !isStr(p.text) || !isStr(p.why)) {
+      return err(`${at} precisa de id, title, text e why.`);
+    }
+    [p.text, p.why].forEach((t: string) => longSentences(t).forEach((x) => err(`Frase longa demais em ${at}: "${x.slice(0, 50)}…"`)));
+    if (!isSkillKind(p.skill)) err(`${at}.skill deve ser ${SKILL_KINDS.join(', ')}.`);
+    const t = p.task;
+    if (!isObj(t) || !isStr(t.question)) return err(`${at}.task precisa de type e question.`);
+    if (t.type === 'order') {
+      const items: unknown[] = Array.isArray(t.items) ? t.items : [];
+      if (items.length < 3 || !items.every(isStr)) err(`${at}.task.items precisa de ao menos 3 textos.`);
+      if (new Set(items).size !== items.length) err(`${at}.task.items tem itens repetidos.`);
+      checkShuffle(t.shuffle, items.length, `${at}.task`, err);
+    } else if (t.type === 'choice') {
+      const opts: Obj[] = Array.isArray(t.options) ? t.options : [];
+      if (opts.length < 2 || opts.length > 4) err(`${at}.task.options precisa de 2 a 4 opções.`);
+      opts.forEach((o, j) => {
+        if (!isObj(o) || !isStr(o.text) || typeof o.correct !== 'boolean' || !isStr(o.feedback)) {
+          err(`${at}.task.options[${j}] precisa de text, correct e feedback.`);
+        }
+      });
+      if (opts.filter((o) => o?.correct === true).length !== 1) err(`${at}.task precisa de exatamente uma opção certa.`);
+    } else err(`${at}.task.type deve ser order ou choice.`);
+  });
+  const ids = parts.map((p) => p?.id);
+  if (new Set(ids).size !== ids.length) err('parts tem id repetido.');
+  const skills = parts.map((p) => p?.skill);
+  if (new Set(skills).size !== skills.length) err('parts: cada parte deve usar uma habilidade diferente.');
+  if (!Array.isArray(l.solutionNotes) || l.solutionNotes.length !== parts.length || !l.solutionNotes.every(isStr)) {
+    err('solutionNotes precisa de uma frase por parte.');
+  }
 }

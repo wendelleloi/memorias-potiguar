@@ -22,7 +22,7 @@ Duas ideias organizam tudo:
 1. **Núcleo puro.** `src/core/` contém as regras (andar, virar, pegar chave, validar vitória). Não sabe que existe tela.
    Por isso é rápido de testar (`npm test`) e a interface só "toca o filme" que o núcleo devolve.
 2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases. Só uma mecânica nova exige
-   código novo (Fase 1: `program-grid`, Fase 2: `logic-locks`, Fase 3: `loop-track`, Fase 4: `list-fair`, Fase 5: `route-graph`).
+   código novo (Fase 1: `program-grid`, Fase 2: `logic-locks`, Fase 3: `loop-track`, Fase 4: `list-fair`, Fase 5: `route-graph`, Fase 6: `decompose`).
 
 ## Fluxo de uma fase
 

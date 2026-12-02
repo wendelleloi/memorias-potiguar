@@ -741,10 +741,12 @@ details dd {
   height: auto;
   border-radius: 16px;
 }
-.rnmap .sea {
+.rnmap .sea,
+.album-page .sea {
   fill: #8fd3dc;
 }
-.rnmap .land {
+.rnmap .land,
+.album-page .land {
   fill: #f2e6c4;
   stroke: #8a5a33;
   stroke-width: 3;
@@ -1606,16 +1608,284 @@ details dd {
   outline: 3px solid var(--ok);
 }
 
+/* Listas para pôr em ordem (motor decompose e minijogo flowchart) */
+.ord-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ord {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+.ord .pos {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sea);
+  color: #fff;
+  font: 700 1rem var(--font-display);
+}
+.ord .arrows {
+  display: flex;
+  gap: 6px;
+}
+.ord .arrows .btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.2rem;
+}
+.ord.bad {
+  border-color: var(--bad);
+  border-style: dashed;
+}
+.ord.ok {
+  border-color: var(--ok);
+}
+.tag.warn {
+  color: var(--bad);
+  font-weight: 700;
+}
+.status.warn {
+  color: var(--bad);
+}
+
+/* Puzzle: motor decompose (Farol da Memória, Fase 6) */
+.dc-title {
+  margin: 0 0 8px;
+}
+.dc-tree {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.dc-tree .root {
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #1f3a5f;
+  color: #fff;
+  font: 700 1.15rem var(--font-display);
+  text-align: center;
+  position: relative;
+}
+.dc-tree .root.lit {
+  background: var(--sun);
+  color: #2a2100;
+  box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4);
+}
+.dc-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 3px solid var(--line);
+}
+.dc-tree li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.dc-tree li.done {
+  border-style: solid;
+  border-color: var(--ok);
+}
+.dc-tree .tag.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+.dc-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.dc-part h4 {
+  margin: 0 0 4px;
+  font: 700 1.1rem var(--font-display);
+}
+.dc-part p {
+  margin: 0 0 8px;
+}
+.dc-part.solved {
+  border-color: var(--ok);
+}
+.dc-pick select {
+  min-height: 44px;
+  font: inherit;
+  padding: 4px 8px;
+  margin-left: 6px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.dc-part .status:empty {
+  display: none;
+}
+.dc-task {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.dc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Minijogo: fluxograma */
+.fc-chart {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin: 12px auto;
+}
+.fc-end {
+  margin: 0;
+  justify-self: center;
+  padding: 8px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.fc-steps .ord {
+  position: relative;
+}
+.fc-steps .txt {
+  display: grid;
+  gap: 4px;
+}
+.fc-box {
+  font-weight: 700;
+}
+.fc-dec {
+  display: inline-block;
+  justify-self: start;
+  padding: 6px 14px;
+  border: 3px solid var(--blk-loop);
+  border-radius: 6px;
+  transform: skewX(-12deg);
+}
+.fc-dec > span {
+  display: inline-block;
+  transform: skewX(12deg);
+}
+.fc-dec::before {
+  content: '◆ ';
+  color: var(--blk-loop);
+}
+.fc-branch {
+  color: var(--ink-2);
+}
+
+/* Fechamento: álbum e trajeto */
+.album-page {
+  display: grid;
+  gap: 14px;
+}
+.album-page > p {
+  margin: 0;
+}
+.restored {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+}
+.trip-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.trip-box .draw {
+  margin: 0;
+}
+.trip-box svg {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.trip {
+  stroke: var(--caju);
+  stroke-width: 5;
+  stroke-dasharray: 12 6;
+  stroke-linecap: round;
+}
+.arrowhead {
+  fill: var(--caju);
+}
+.trip-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.album-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.album.locked .cap {
+  min-height: 200px;
+  place-content: center;
+  text-align: center;
+  color: var(--ink-2);
+}
+.album.locked .big {
+  font: 700 3rem var(--font-display);
+}
+@media (max-width: 720px) {
+  .trip-box {
+    grid-template-columns: 1fr;
+  }
+  .dc-tree ul {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Impressão: só a atividade (grafo e perguntas), sem menus nem botões. */
 @media print {
   body * {
     visibility: hidden;
   }
   .gc,
-  .gc * {
+  .gc *,
+  .fc,
+  .fc *,
+  .album-page,
+  .album-page * {
     visibility: visible;
   }
-  .gc {
+  .gc,
+  .fc,
+  .album-page {
     position: absolute;
     inset: 0;
     border: 0;
@@ -1623,7 +1893,9 @@ details dd {
   }
   .gc button,
   .gc .status,
-  .gc details {
+  .gc details,
+  .fc button,
+  .album-page button {
     display: none !important;
   }
   .gc-unplugged[hidden] {

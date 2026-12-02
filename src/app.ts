@@ -4,6 +4,7 @@ import type { Level } from './content/types';
 import { getEngine, type PuzzleResult } from './engines';
 import { MINIGAME_STEP_TITLE, STEP_TITLES, menuText } from './i18n/pt-BR';
 import { mountMinigame } from './minigames';
+import { renderAlbum } from './screens/album';
 import { renderCredits } from './screens/credits';
 import { renderFinal } from './screens/final';
 import { renderMap } from './screens/map';
@@ -12,7 +13,7 @@ import { renderSkills } from './screens/skills';
 import { renderStory } from './screens/story';
 import { $, esc } from './ui/dom';
 import { clearProgress, loadProgress, saveProgress } from './ui/storage';
-import { levelStatuses, markDone, skillEntries } from './core';
+import { journey, levelStatuses, markDone, skillEntries } from './core';
 
 type Screen = 'story' | 'puzzle' | 'timeline' | 'final';
 const SCREENS: Screen[] = ['story', 'puzzle', 'timeline', 'final'];
@@ -82,6 +83,7 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
       voice,
       onPlay: showMap,
       onSkills: showSkills,
+      onAlbum: showAlbum,
       onCredits: showCredits,
       // `import.meta.env.DEV` é false no `npm run build`: o atalho não vai para a versão publicada.
       dev: import.meta.env.DEV
@@ -117,6 +119,7 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
         showStory();
       },
       onSkills: showSkills,
+      onAlbum: showAlbum,
       onBack: showMenu,
       onReset: () => {
         clearProgress();
@@ -130,6 +133,13 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
   function showSkills(): void {
     outside();
     renderSkills(screen, skillEntries(levels, progress), { onMap: showMap, onBack: showMenu });
+    focusHeading();
+  }
+
+  /** Fechamento: trajeto como grafo e álbum com os cartões conquistados. */
+  function showAlbum(): void {
+    outside();
+    renderAlbum(screen, { levels, journey: journey(levels, progress), onMap: showMap, onBack: showMenu });
     focusHeading();
   }
 
@@ -218,6 +228,7 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
       voice,
       onAgain: showStory,
       onMap: showMap,
+      onAlbum: showAlbum,
       onNext: hasNext
         ? () => {
             levelIndex++;

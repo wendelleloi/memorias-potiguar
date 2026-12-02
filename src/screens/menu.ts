@@ -1,5 +1,5 @@
 import type { Voice } from '../a11y/voice';
-import { menuText } from '../i18n/pt-BR';
+import { albumText, menuText } from '../i18n/pt-BR';
 import { heroCaju } from '../ui/art';
 import { $, esc } from '../ui/dom';
 
@@ -12,7 +12,7 @@ export interface DevLevelPicker {
 /** Tela de entrada do jogo (desenho em design/menu-creditos-caju-robo.html): Jogar, habilidades e créditos. */
 export function renderMenu(
   host: HTMLElement,
-  ctx: { voice: Voice; onPlay(): void; onSkills(): void; onCredits(): void; dev?: DevLevelPicker },
+  ctx: { voice: Voice; onPlay(): void; onSkills(): void; onAlbum(): void; onCredits(): void; dev?: DevLevelPicker },
 ): void {
   host.innerHTML = `
     <section class="card menu" aria-labelledby="t-menu">
@@ -23,6 +23,7 @@ export function renderMenu(
         <div class="acts">
           <button class="btn go" id="play" type="button"><span aria-hidden="true">▶</span> ${esc(menuText.play)}</button>
           <button class="btn alt" id="skills" type="button"><span aria-hidden="true">⭐</span> ${esc(menuText.skills)}</button>
+          <button class="btn alt" id="album" type="button"><span aria-hidden="true">📖</span> ${esc(albumText.open)}</button>
           <button class="btn alt" id="credits" type="button"><span aria-hidden="true">📷</span> ${esc(menuText.credits)}</button>
           <button class="btn alt sm" id="listen" type="button"><span aria-hidden="true">🔊</span> ${esc(menuText.listen)}</button>
         </div>
@@ -35,6 +36,7 @@ export function renderMenu(
     </section>`;
   $('#play', host).onclick = ctx.onPlay;
   $('#skills', host).onclick = ctx.onSkills;
+  $('#album', host).onclick = ctx.onAlbum;
   const dev = ctx.dev;
   if (dev) {
     host.querySelectorAll<HTMLButtonElement>('[data-dev-level]').forEach((b) => {
@@ -48,7 +50,7 @@ export function renderMenu(
         menuText.title,
         ...menuText.intro,
         menuText.hello,
-        `Botões: ${menuText.play}, ${menuText.skills}, ${menuText.credits}.`,
+        `Botões: ${menuText.play}, ${menuText.skills}, ${albumText.open}, ${menuText.credits}.`,
       ].join(' '),
       true,
     );

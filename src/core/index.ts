@@ -7,3 +7,4 @@ export * from './progress';
 export * from './list';
 export * from './memory';
 export * from './graph';
+export * from './decompose';

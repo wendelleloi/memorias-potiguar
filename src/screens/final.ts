@@ -14,6 +14,7 @@ interface FinalContext {
   voice: Voice;
   onAgain(): void;
   onMap(): void;
+  onAlbum(): void;
   /** null quando não há próxima fase. */
   onNext: (() => void) | null;
 }
@@ -68,11 +69,8 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
         <div class="row">
           <button class="btn alt" id="again" type="button">Jogar de novo</button>
           <button class="btn alt" id="toMap" type="button">Ver no mapa</button>
-          ${
-            ctx.onNext
-              ? '<button class="btn go" id="next" type="button">Próxima fase</button>'
-              : '<button class="btn alt" type="button" disabled>Próxima fase (em breve)</button>'
-          }
+          <button class="btn ${ctx.onNext ? 'alt' : 'go'}" id="toAlbum" type="button">Álbum e trajeto</button>
+          ${ctx.onNext ? '<button class="btn go" id="next" type="button">Próxima fase</button>' : ''}
         </div>
       </div>
     </section>`;
@@ -91,5 +89,6 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
   }
   $('#again', host).onclick = ctx.onAgain;
   $('#toMap', host).onclick = ctx.onMap;
+  $('#toAlbum', host).onclick = ctx.onAlbum;
   if (ctx.onNext) $('#next', host).onclick = ctx.onNext;
 }

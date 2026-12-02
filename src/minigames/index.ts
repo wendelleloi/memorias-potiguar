@@ -1,4 +1,5 @@
 import type { Minigame } from '../content/types';
+import { mountFlowchart } from './flowchart';
 import { mountGraphCount } from './graph-count';
 import { mountMath } from './math';
 import { mountMemory } from './memory';
@@ -19,6 +20,8 @@ export function mountMinigame(host: HTMLElement, spec: Minigame, ctx: MinigameCo
       return mountMemory(host, spec, ctx);
     case 'graph-count':
       return mountGraphCount(host, spec, ctx);
+    case 'flowchart':
+      return mountFlowchart(host, spec, ctx);
   }
 }
 export type { MinigameContext } from './types';
