@@ -3,6 +3,7 @@ import type { Level } from '../content/types';
 import type { PuzzleEngine, PuzzleResult } from '../engines/types';
 import { albumArt } from '../ui/art';
 import { $, esc } from '../ui/dom';
+import { photoFigure } from '../ui/photo';
 
 const HINT_NAMES = ['nenhuma', 'ideia', 'ideia e mapa', 'ideia, mapa e solução'];
 
@@ -27,7 +28,7 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
   host.innerHTML = `
     <section class="final" aria-labelledby="t-final">
       <article class="card album">
-        ${albumArt(level.album.art)}
+        ${level.photo ? photoFigure(level.photo) : albumArt(level.album.art)}
         <div class="cap">
           <span class="tag" style="justify-self:start">Cartão do álbum</span>
           <h3>${esc(level.album.title)}</h3>

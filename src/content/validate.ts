@@ -8,6 +8,9 @@ const GRID_CHARS = new Set(['#', '.', 'S', 'K', 'D', 'E']);
 const HINT_TYPES = ['concept', 'visual', 'solution'];
 /** Frases longas dificultam a leitura em voz alta no 5º ano. */
 const MAX_WORDS_PER_SENTENCE = 25;
+/** Licenças aceitas para fotos (CREDITS.md). CC BY-NC e CC BY-ND não entram. */
+const PHOTO_LICENSE = /^(CC0( 1\.0)?|Domínio público|CC BY(-SA)? \d\.\d)$/;
+const PHOTO_FILE = /^[a-z0-9-]+\.(jpg|webp)$/;
 
 // JSON vindo de fora: `any` é intencional aqui, cada campo é verificado abaixo.
 type Obj = Record<string, any>;
@@ -103,12 +106,31 @@ export function validateLevel(raw: unknown): string[] {
   // Reflexão, álbum, avaliação
   if (!isObj(l.reflection) || !isStr(l.reflection.question) || !isStr(l.reflection.prompt)) err('reflection precisa de question e prompt.');
   if (!isObj(l.album) || !isStr(l.album.title) || !isStr(l.album.text) || !isStr(l.album.art)) err('album precisa de title, text e art.');
+  if (l.photo !== undefined) validatePhoto(l.photo, err);
   if (!isObj(l.assessment) || !Array.isArray(l.assessment.rubric) || l.assessment.rubric.length !== 3) err('assessment.rubric deve ter 3 níveis.');
   if (!isObj(l.assessment) || !Array.isArray(l.assessment.discussion) || l.assessment.discussion.length < 1) err('assessment.discussion precisa de ao menos 1 pergunta.');
 
   if (l.engine === 'program-grid') validateProgramGrid(l, err);
   if (l.engine === 'logic-locks') validateLogicLocks(l, err);
   return errs;
+}
+
+function validatePhoto(p: unknown, err: (m: string) => void): void {
+  if (!isObj(p)) {
+    err('photo deve ser um objeto com file, alt, author, license e url.');
+    return;
+  }
+  if (!isStr(p.file) || !PHOTO_FILE.test(p.file)) {
+    err('photo.file deve ser um arquivo .jpg ou .webp em public/fotos/ (ex.: 01-natal-forte.jpg).');
+  }
+  if (!isStr(p.alt)) err('photo.alt é obrigatório: descreva o lugar para quem usa leitor de tela.');
+  if (!isStr(p.author)) err('photo.author é obrigatório: diga quem tirou a foto.');
+  if (!isStr(p.url) || !/^https:\/\/\S+$/.test(p.url)) err('photo.url é obrigatório: link https para a página da foto.');
+  if (!isStr(p.license)) err('photo.license é obrigatório (CC0, Domínio público, CC BY ou CC BY-SA).');
+  else if (/NC|ND/.test(p.license)) err(`photo.license "${p.license}" não é aceita: proíbe uso comercial ou obra derivada.`);
+  else if (!PHOTO_LICENSE.test(p.license)) {
+    err(`photo.license "${p.license}" não é aceita. Use CC0, Domínio público, CC BY x.x ou CC BY-SA x.x.`);
+  }
 }
 
 function validateProgramGrid(l: Obj, err: (m: string) => void): void {
