@@ -166,6 +166,13 @@
     "art": "farol-memoria",
     "text": "O Farol acendeu e o Mapa-Memória voltou a brilhar. O Farol do jogo foi inspirado no Farol de Mãe Luíza, em Natal."
   },
+  "photo": {
+    "file": "06-farol-memoria.jpg",
+    "alt": "Farol de Mãe Luíza, em Natal, que inspirou o Farol da Memória: uma torre branca e alta no alto de um morro, com o mar azul ao fundo.",
+    "author": "Alex Regis / MTur Destinos",
+    "license": "Domínio público",
+    "url": "https://commons.wikimedia.org/wiki/File:Alex_Regis_Farol_de_Mae_Luiza_Natal_RN_(27099716348).jpg"
+  },
   "assessment": {
     "rubric": [
       "Reconhece: diz que um problema grande pode ser quebrado em partes.",
