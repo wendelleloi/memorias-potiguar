@@ -119,22 +119,53 @@ export const msg = {
 /** Menu inicial e créditos. */
 export const menuText = {
   title: 'Memórias do Potiguar',
-  intro: [
-    'O Mapa-Memória do Rio Grande do Norte se partiu em pedaços.',
-    'Ajude Tica e o Caju a recuperar cada pedaço, de cidade em cidade.',
-  ],
+  kicker: 'Um jogo do Rio Grande do Norte',
+  intro: ['Ajude o Caju a encontrar os seis fragmentos do Mapa-Memória e reacender o Farol antes do Natal.'],
+  hello: 'Oi! Eu sou o Caju. Vamos andar pelo RN juntos?',
   play: 'Jogar',
+  skills: 'Minhas habilidades',
   credits: 'Créditos das fotos',
   listen: 'Ouvir',
   menu: 'Menu',
   creditsTitle: 'Créditos das fotos',
-  creditsIntro: 'As fotos dos lugares vêm do Wikimedia Commons, com licença aberta. Obrigado a quem fotografou!',
+  creditsIntro: 'Fotos de lugares reais do RN, todas com licença aberta. Obrigado a quem fotografou!',
   creditsEmpty: 'Ainda não há fotos no jogo.',
   creditsOthers:
-    'Ilustrações e o Caju são da equipe do projeto, com licença CC BY-SA 4.0. As fontes Atkinson Hyperlegible e Fredoka usam a licença SIL OFL 1.1. A lista completa está no arquivo CREDITS.md do projeto.',
+    'Ilustrações e o Caju são arte original da equipe (CC BY-SA 4.0). Fontes Fredoka e Atkinson Hyperlegible (OFL). Lista completa no CREDITS.md do repositório.',
   back: 'Voltar ao menu',
   leaveTitle: 'Voltar ao menu?',
-  leaveText: 'Você vai sair desta fase. O que fez aqui não fica guardado.',
-  leaveYes: 'Sim, ir ao menu',
+  leaveText: 'Seu programa deste puzzle não fica salvo. Você pode continuar de onde parou se ficar aqui.',
+  leaveYes: 'Ir ao menu',
   leaveNo: 'Continuar jogando',
+};
+
+export const mapText = {
+  title: 'Mapa do Rio Grande do Norte',
+  intro: 'Escolha uma cidade para jogar. Ao terminar uma fase, a próxima cidade se abre.',
+  note: 'Desenho simplificado, fora de escala.',
+  listTitle: 'Fases',
+  status: { done: 'Concluída', open: 'Aberta', locked: 'Trancada' },
+  lockedHelp: (order: number) => `Termine a Fase ${order - 1} para abrir.`,
+  play: (order: number, city: string) => `Jogar a Fase ${order}, ${city}`,
+  summary: (done: number, total: number) => `Você concluiu ${done} de ${total} fases.`,
+  next: 'Próximas fases chegam em breve.',
+  reset: 'Apagar meu progresso',
+  resetTitle: 'Apagar o progresso?',
+  resetText: 'O mapa volta ao começo, só com a Fase 1 aberta. Isso não pode ser desfeito.',
+  resetYes: 'Sim, apagar',
+  resetNo: 'Não, manter',
+  resetDone: 'Progresso apagado. A Fase 1 está aberta.',
+  imgLabel: (n: number) => `Mapa simplificado do Rio Grande do Norte com ${n} cidades marcadas.`,
+};
+
+export const skillsText = {
+  title: 'Minhas habilidades',
+  intro: 'Aqui estão as habilidades que o jogo ensina. Cada fase concluída conquista as suas.',
+  summary: (n: number, total: number) => `Você conquistou ${n} de ${total} habilidades.`,
+  conquered: 'Conquistada',
+  todo: 'A conquistar',
+  phase: (order: number, city: string) => `Fase ${order} · ${city}`,
+  also: 'Também trabalha',
+  verify: 'código da BNCC a conferir',
+  toMap: 'Ir para o mapa',
 };
