@@ -101,6 +101,13 @@
     "art": "litoral-sul",
     "text": "Em Parnamirim, aviões e foguetes contam a história do céu potiguar. Em Pipa, as falésias coloridas encontram o mar, onde vivem golfinhos."
   },
+  "photo": {
+    "file": "05-litoral-sul-rotas.jpg",
+    "alt": "Praia da Pipa vista do alto: mar azul com ondas, uma faixa de areia com pessoas e barracas e um morro verde com casas à direita.",
+    "author": "Deltafrut",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Praia_da_Pipa,_Tibau_do_Sul_(RN).jpg"
+  },
   "assessment": {
     "rubric": [
       "Reconhece: aponta vértices (cidades) e arestas (estradas) no grafo.",
