@@ -9,8 +9,9 @@ import type { Level } from '../types';
 import l01 from './01-natal-forte/level.json';
 import l02 from './02-mossoro-liberdade/level.json';
 import l03 from './03-macau-guamare/level.json';
+import l04 from './04-serido-feira/level.json';
 
-const RAW: unknown[] = [l01, l02, l03];
+const RAW: unknown[] = [l01, l02, l03, l04];
 
 /** Valida e devolve as fases ordenadas. Lança Error listando os problemas de cada fase inválida. */
 export function loadLevels(raw: unknown[] = RAW): Level[] {
