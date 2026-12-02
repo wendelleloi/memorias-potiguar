@@ -52,6 +52,19 @@ export function project(lat: number, lon: number, width: number, height: number)
 }
 
 /** Atributo `points` de um polígono SVG com o contorno do estado. */
+/** Posição do nome de um ponto do mapa: abaixo (ou acima, perto da borda de baixo), alinhado para dentro perto das bordas. */
+export function pinLabel(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' } {
+  const dy = y > height * 0.8 ? -26 : 40;
+  if (x > width * 0.8) return { dx: 12, dy, anchor: 'end' };
+  if (x < width * 0.2) return { dx: -12, dy, anchor: 'start' };
+  return { dx: 0, dy, anchor: 'middle' };
+}
+
 export function outlinePoints(width: number, height: number): string {
   return RN_OUTLINE.map(([lat, lon]) => {
     const { x, y } = project(lat, lon, width, height);

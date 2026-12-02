@@ -90,3 +90,12 @@ export function skillEntries(levels: readonly ProgressLevel[], p: Progress): Ski
   }
   return [...out.values()];
 }
+
+/** Trajeto do aluno: as fases concluídas na ordem em que foram concluídas (ids desconhecidos ficam de fora). */
+export function journey<T extends { id: string }>(levels: readonly T[], p: Progress): T[] {
+  const byId = new Map(levels.map((l) => [l.id, l]));
+  return p.done.flatMap((id) => {
+    const l = byId.get(id);
+    return l ? [l] : [];
+  });
+}

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  pinLabel,
+  journey,
   RN_BOUNDS,
   insideRnBounds,
   levelStatuses,
@@ -99,5 +101,18 @@ describe('mapa do RN', () => {
       .split(' ')
       .map((p) => p.split(',').map(Number));
     assert.ok(pts.length > 10 && pts.every(([x, y]) => x! >= 0 && x! <= 400 && y! >= 0 && y! <= 300));
+  });
+  it('trajeto na ordem em que as fases foram concluídas', () => {
+    const ls = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+    assert.deepEqual(
+      journey(ls, { done: ['c', 'x', 'a'] }).map((l) => l.id),
+      ['c', 'a'],
+    );
+    assert.deepEqual(journey(ls, { done: [] }), []);
+  });
+  it('nome do ponto fica dentro do desenho perto das bordas', () => {
+    assert.equal(pinLabel(600, 100, 640, 400).anchor, 'end');
+    assert.equal(pinLabel(20, 100, 640, 400).anchor, 'start');
+    assert.deepEqual(pinLabel(320, 380, 640, 400), { dx: 0, dy: -26, anchor: 'middle' });
   });
 });

@@ -1,4 +1,5 @@
 import type { EngineId } from '../content/types';
+import { decomposeEngine } from './decompose';
 import { listFairEngine } from './list-fair';
 import { logicLocksEngine } from './logic-locks';
 import { loopTrackEngine } from './loop-track';
@@ -16,6 +17,7 @@ const ENGINES: Record<EngineId, PuzzleEngine> = {
   'loop-track': loopTrackEngine,
   'list-fair': listFairEngine,
   'route-graph': routeGraphEngine,
+  decompose: decomposeEngine,
 };
 
 export const getEngine = (id: EngineId): PuzzleEngine => ENGINES[id];

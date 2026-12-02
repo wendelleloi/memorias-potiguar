@@ -26,7 +26,7 @@ Marque cada item e transforme em issue. Itens da mesma fase podem ser feitos em 
 | 3 Macau e Guamaré | Repetição e condição | `loop-track` (feito, editor de blocos próprio, sem Blockly) | Núcleo `core/track` (feito) |
 | 4 Seridó | Listas | `list-fair` (feito, com minijogo `memory`) | Núcleo `core/list` (feito) |
 | 5 Pipa e Parnamirim | Grafos e rotas | `route-graph` (feito, com minijogo `graph-count` e atividade desplugada) | Núcleo `core/graph` (feito) |
-| 6 Farol da Memória | Decomposição | `flowchart` (novo) | Motores anteriores |
+| 6 Farol da Memória | Decomposição | `decompose` (feito, com minijogo `flowchart` e tela de álbum e trajeto) | Núcleo `core/decompose` (feito) |
 
 Cada fase também precisa de: minijogo, cartão de álbum, revisão histórica e pedagógica, e a versão desplugada.
 

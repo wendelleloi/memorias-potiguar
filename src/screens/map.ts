@@ -1,11 +1,16 @@
 import type { Voice } from '../a11y/voice';
 import type { Level } from '../content/types';
-import { outlinePoints, project, type LevelStatus } from '../core';
-import { mapText, menuText, skillsText } from '../i18n/pt-BR';
+import { outlinePoints, pinLabel, project, type LevelStatus } from '../core';
+import { albumText, mapText, menuText, skillsText } from '../i18n/pt-BR';
 import { $, esc } from '../ui/dom';
 
 const W = 640;
 const H = 400;
+/** Nome da cidade embaixo do ponto, alinhado para dentro do desenho perto das bordas. */
+export function label(x: number, y: number, text: string): string {
+  const p = pinLabel(x, y, W, H);
+  return `<text class="lbl" x="${p.dx}" y="${p.dy}" style="text-anchor:${p.anchor}">${esc(text)}</text>`;
+}
 const ICON: Record<LevelStatus, string> = { done: '✓', open: '▶', locked: '🔒' };
 
 interface MapContext {
@@ -13,6 +18,7 @@ interface MapContext {
   statuses: Map<string, LevelStatus>;
   onPick(index: number): void;
   onSkills(): void;
+  onAlbum(): void;
   onBack(): void;
   onReset(): void;
 }
@@ -28,7 +34,7 @@ export function renderMap(host: HTMLElement, levels: Level[], ctx: MapContext): 
       const st = status(l);
       return `<g class="pin ${st}" data-i="${i}" transform="translate(${x} ${y})">
         <circle r="17"/><text class="n" y="6">${st === 'done' ? '✓' : l.order}</text>
-        <text class="lbl" y="${y > H * 0.8 ? -26 : 40}">${esc(l.city)}</text>
+        ${label(x, y, l.city)}
       </g>`;
     })
     .join('');
@@ -69,6 +75,7 @@ export function renderMap(host: HTMLElement, levels: Level[], ctx: MapContext): 
         <p class="muted">${esc(mapText.next)}</p>
         <div class="row">
           <button class="btn alt" id="toSkills" type="button"><span aria-hidden="true">⭐</span> ${esc(skillsText.title)}</button>
+          <button class="btn alt" id="toAlbum" type="button"><span aria-hidden="true">📖</span> ${esc(albumText.open)}</button>
           <button class="btn alt" id="back" type="button">${esc(menuText.back)}</button>
         </div>
         <div class="row"><button class="btn alt sm" id="reset" type="button">${esc(mapText.reset)}</button></div>
@@ -87,6 +94,7 @@ export function renderMap(host: HTMLElement, levels: Level[], ctx: MapContext): 
     g.addEventListener('click', () => pick(Number(g.dataset.i)));
   });
   $('#toSkills', host).onclick = ctx.onSkills;
+  $('#toAlbum', host).onclick = ctx.onAlbum;
   $('#back', host).onclick = ctx.onBack;
 
   const resetBox = $('#resetBox', host);

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "06-farol-memoria",
+  "engine": "decompose",
+  "order": 6,
+  "title": "Farol da Memória",
+  "city": "Farol da Memória",
+  "map": { "lat": -5.33, "lon": -35.55 },
+  "skills": [{ "code": "EF15CO04", "label": "Decomposição de problemas", "verify": true }],
+  "interdisciplinary": ["História", "Língua Portuguesa"],
+  "story": {
+    "intro": [
+      "Com cinco pedaços do Mapa-Memória salvos, Tica e Caju voltaram para perto de Natal. Falta reacender o Farol da Memória.",
+      "O Apagão deixou o Farol escuro. Se ele não acender antes do amanhecer de 25 de dezembro, o mapa se apaga.",
+      "O Vigia Lume avisa que o problema é grande demais para resolver de uma vez. É preciso quebrar em partes."
+    ],
+    "dialogue": {
+      "who": "Vigia Lume",
+      "avatar": "lume",
+      "text": "Cada parte usa algo que vocês aprenderam na viagem. Vamos por partes?"
+    },
+    "place": "O Farol da Memória foi inventado para o jogo. Ele foi inspirado no Farol de Mãe Luíza, em Natal, que fica no alto de um morro perto do mar. Natal faz aniversário em 25 de dezembro."
+  },
+  "goal": "Quebre o problema em quatro partes, diga que habilidade cada uma usa e resolva todas.",
+  "problem": "Reacender o Farol da Memória.",
+  "parts": [
+    {
+      "id": "rota",
+      "title": "A rota até o Farol",
+      "text": "Da praia até o Farol há três caminhos. É preciso escolher o mais curto.",
+      "skill": "grafo",
+      "why": "É um grafo: os lugares são vértices e os caminhos são arestas.",
+      "task": {
+        "type": "choice",
+        "question": "Qual caminho é o mais curto?",
+        "options": [
+          {
+            "text": "Pelo mirante: trilhas de 3 e de 8",
+            "correct": false,
+            "feedback": "3 + 8 = 11. Começa curto, mas fica longo."
+          },
+          { "text": "Pela duna: trilhas de 4 e de 5", "correct": true, "feedback": "Isso! 4 + 5 = 9, o menor total." },
+          {
+            "text": "Pela areia: uma trilha de 10",
+            "correct": false,
+            "feedback": "É uma trilha só, mas soma 10. Ainda é mais que 9."
+          }
+        ]
+      }
+    },
+    {
+      "id": "senha",
+      "title": "A porta do Farol",
+      "text": "A porta só abre se a lanterna estiver acesa E o sino NÃO estiver tocando.",
+      "skill": "logica",
+      "why": "É lógica: a porta depende de condições com E e NÃO.",
+      "task": {
+        "type": "choice",
+        "question": "Qual situação abre a porta?",
+        "options": [
+          {
+            "text": "Lanterna acesa e sino tocando",
+            "correct": false,
+            "feedback": "O sino está tocando. A regra pede que ele NÃO toque."
+          },
+          {
+            "text": "Lanterna apagada e sino quieto",
+            "correct": false,
+            "feedback": "Com E, as duas partes precisam ser verdade. A lanterna está apagada."
+          },
+          {
+            "text": "Lanterna acesa e sino quieto",
+            "correct": true,
+            "feedback": "Isso! Lanterna acesa E sino NÃO tocando."
+          },
+          {
+            "text": "Lanterna apagada e sino tocando",
+            "correct": false,
+            "feedback": "Nenhuma das duas partes da regra está certa."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pecas",
+      "title": "Os fragmentos do mapa",
+      "text": "Os cinco fragmentos precisam ficar na ordem da viagem, da primeira cidade até a última.",
+      "skill": "lista",
+      "why": "É uma lista: cada fragmento tem a sua posição.",
+      "task": {
+        "type": "order",
+        "question": "Coloque os fragmentos na ordem da viagem.",
+        "items": [
+          "Natal: o Forte dos Reis Magos",
+          "Mossoró: a liberdade",
+          "Macau e Guamaré: o sal",
+          "Seridó: o bordado",
+          "Litoral Sul: as rotas"
+        ],
+        "shuffle": [2, 4, 0, 3, 1]
+      }
+    },
+    {
+      "id": "luz",
+      "title": "Acender a luz",
+      "text": "Lá no alto, os passos para acender a luz precisam seguir uma ordem.",
+      "skill": "sequencia",
+      "why": "É uma sequência: cada passo vem depois do outro.",
+      "task": {
+        "type": "order",
+        "question": "Coloque os passos em ordem.",
+        "items": [
+          "Subir a escada até o topo",
+          "Abrir a caixa da lanterna",
+          "Encaixar o Mapa-Memória",
+          "Girar a chave da luz"
+        ],
+        "shuffle": [3, 1, 0, 2]
+      }
+    }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Decompor é quebrar um problema grande em partes menores. Depois, resolva uma parte de cada vez."
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "Procure pistas. Passos em ordem é sequência. E, OU e NÃO é lógica. Posições é lista. Caminhos é grafo."
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é a solução comentada do passo atual. Depois, explique a um colega."
+    }
+  ],
+  "solutionNotes": [
+    "A rota pela duna soma 4 + 5 = 9, menos que 11 e que 10.",
+    "A porta pede lanterna acesa E sino quieto.",
+    "A ordem da viagem é Natal, Mossoró, Macau e Guamaré, Seridó e Litoral Sul.",
+    "Primeiro se sobe, depois se abre a caixa, encaixa o mapa e gira a chave."
+  ],
+  "minigame": {
+    "type": "flowchart",
+    "instruction": "Coloque as etapas da missão na ordem certa, do início ao fim. Use os botões de subir e descer.",
+    "source": "Etapas da missão do jogo. O Farol da Memória é inventado, inspirado no Farol de Mãe Luíza, em Natal.",
+    "start": "Chegar à praia, perto do Farol",
+    "end": "O Farol acende e o mapa volta a brilhar",
+    "steps": [
+      { "text": "Escolher o caminho mais curto até o Farol" },
+      { "text": "Abrir a porta com a regra certa" },
+      { "text": "Colocar os fragmentos na ordem da viagem" },
+      { "text": "Todos os fragmentos estão no lugar?", "decision": { "no": "Não: volte e confira a lista." } },
+      { "text": "Subir a escada e girar a chave da luz" }
+    ],
+    "shuffle": [3, 0, 4, 1, 2]
+  },
+  "reflection": {
+    "question": "Por que foi mais fácil resolver o problema em partes?",
+    "prompt": "Pense em arrumar a mochila para a escola. Em que partes você quebraria essa tarefa?"
+  },
+  "album": {
+    "title": "Farol da Memória",
+    "art": "farol-memoria",
+    "text": "O Farol acendeu e o Mapa-Memória voltou a brilhar. O Farol do jogo foi inspirado no Farol de Mãe Luíza, em Natal."
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: diz que um problema grande pode ser quebrado em partes.",
+      "Aplica com ajuda: liga cada parte a uma habilidade usando as dicas.",
+      "Aplica sozinho: quebra o problema, resolve as partes e explica a ordem do fluxograma."
+    ],
+    "discussion": [
+      "Que parte foi mais difícil? Que habilidade ela usava?",
+      "Que outro problema da escola dá para quebrar em partes?"
+    ]
+  }
+}

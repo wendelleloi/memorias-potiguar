@@ -10,14 +10,14 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (`program-grid`, `logic-locks`, `loop-track`, `list-fair` ou `route-graph`). |
+| `engine` | texto | Motor implementado (`program-grid`, `logic-locks`, `loop-track`, `list-fair`, `route-graph` ou `decompose`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `map` | objeto | `{ "lat": -5.795, "lon": -35.209 }`: sede do município, em graus (aproximado). Põe a fase no mapa do RN; o validador recusa pontos fora do estado. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
 | `interdisciplinary` | lista | Ex.: `["História"]`. |
 | `story.intro` | lista de textos | Parágrafos curtos. |
-| `story.dialogue` | objeto (opcional) | Fala de um personagem: `{ who, avatar, text }`. `avatar` é `caju`, `salino`, `linha` ou `brisa`. Mesma regra de 25 palavras por frase. |
+| `story.dialogue` | objeto (opcional) | Fala de um personagem: `{ who, avatar, text }`. `avatar` é `caju`, `salino`, `linha`, `brisa` ou `lume`. Mesma regra de 25 palavras por frase. |
 | `story.place` | texto | História local, 30 a 60 s de leitura. |
 | `goal` | texto | Objetivo do puzzle em uma frase. |
 | `hints` | 3 itens | `level` 1 `concept`, 2 `visual`, 3 `solution`. A dica 1 nunca entrega a resposta. |
@@ -131,6 +131,67 @@ O aluno divide `total` por `groupSize` olhando o desenho (uma linha por grupo) e
 - Até 8 vértices e ao menos 3 arestas. Um único vértice pode ter o maior número de ligações.
 - `x` vai de 20 a 380 e `y` de 20 a 280 (o desenho tem 400 x 300). Na metade esquerda o nome fica à esquerda do
   ponto; na direita, à direita. O botão "Imprimir atividade" imprime só o grafo, as perguntas e a atividade.
+
+## Minijogo `flowchart`
+
+```json
+{
+  "type": "flowchart",
+  "instruction": "Coloque as etapas na ordem certa, do início ao fim.",
+  "source": "De onde vêm as etapas (obrigatória)",
+  "start": "Chegar à praia",
+  "end": "O Farol acende",
+  "steps": [
+    { "text": "Escolher o caminho mais curto" },
+    { "text": "Todos os fragmentos estão no lugar?", "decision": { "no": "Não: volte e confira a lista." } }
+  ],
+  "shuffle": [1, 0]
+}
+```
+
+- `steps` já vem na ordem certa (3 a 7 etapas); `shuffle` é a ordem inicial e não pode estar certa.
+- Uma etapa com `decision` vira pergunta (losango) e mostra a saída "não". O aluno usa Subir e Descer (teclado e toque).
+- O botão "Imprimir fluxograma" imprime só o fluxograma.
+
+## Motor `decompose`
+
+O problema grande é quebrado em partes. Passo 1: o aluno escolhe a habilidade de cada parte (`sequencia`, `logica`,
+`lista` ou `grafo`). Passo 2: resolve cada parte, colocando em ordem (`order`) ou escolhendo uma opção (`choice`).
+
+```json
+{
+  "problem": "Reacender o Farol da Memória.",
+  "parts": [
+    {
+      "id": "rota",
+      "title": "A rota até o Farol",
+      "text": "Da praia até o Farol há três caminhos. É preciso escolher o mais curto.",
+      "skill": "grafo",
+      "why": "É um grafo: os lugares são vértices e os caminhos são arestas.",
+      "task": {
+        "type": "choice",
+        "question": "Qual caminho é o mais curto?",
+        "options": [{ "text": "Pela duna: 4 e 5", "correct": true, "feedback": "Isso! 4 + 5 = 9." }]
+      }
+    },
+    {
+      "id": "luz",
+      "skill": "sequencia",
+      "task": { "type": "order", "question": "Coloque os passos em ordem.", "items": ["Subir", "Abrir", "Girar"], "shuffle": [2, 0, 1] }
+    }
+  ],
+  "solutionNotes": ["Uma frase por parte."]
+}
+```
+
+- De 2 a 4 partes, cada uma com uma habilidade diferente. `choice` tem 2 a 4 opções e exatamente uma certa.
+- `order`: `items` na ordem certa (ao menos 3) e `shuffle` diferente dela.
+- A dica 3 mostra a solução do passo atual e oferece "Classificar por mim" ou "Resolver as partes por mim".
+
+## Tela de álbum e trajeto
+
+Abre pelo menu, pelo mapa e pela tela final. Desenha as fases concluídas no mapa do RN, ligadas na ordem em que o
+aluno jogou (o trajeto como grafo), e mostra os cartões do álbum. Não precisa de campo novo no JSON.
 
 ## Motor `route-graph`
 
