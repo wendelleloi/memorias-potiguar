@@ -23,6 +23,7 @@ export const MINIGAME_STEP_TITLE = {
   timeline: 'Linha do tempo',
   truefalse: 'Verdadeiro ou falso',
   math: 'Matemática',
+  memory: 'Memória',
 } as const;
 
 /** Blocos do carrinho de sal (motor loop-track), com a categoria da paleta e a classe de cor. */
@@ -168,4 +169,25 @@ export const skillsText = {
   also: 'Também trabalha',
   verify: 'código da BNCC a conferir',
   toMap: 'Ir para o mapa',
+};
+
+/** Motor list-fair (Fase 4): falas de Dona Linha. */
+export const listMsg = {
+  hello: 'Oi! Sou Dona Linha. Leia a missão e use Inserir, Remover ou Buscar.',
+  insert: (item: string, at: number) => `Coloquei ${item} na posição ${at}. As peças depois andaram uma casa.`,
+  remove: (item: string, at: number) => `Tirei ${item} da posição ${at}. As peças depois voltaram uma casa.`,
+  looking: (at: number) => `Olhando a posição ${at}…`,
+  found: (item: string, at: number, looked: number) =>
+    `Achei ${item} na posição ${at}. Olhei ${looked} ${looked === 1 ? 'posição' : 'posições'}.`,
+  notFound: (item: string, looked: number) => `Olhei as ${looked} posições e não achei ${item}.`,
+  badInsert: (at: number, max: number) => `Não dá para colocar na posição ${at}. Escolha de 1 a ${max}, sem deixar buraco.`,
+  badRemove: (at: number, max: number) =>
+    max === 0 ? 'A barraca está vazia. Não há o que tirar.' : `Não há peça na posição ${at}. Escolha de 1 a ${max}.`,
+  full: (max: number) => `A barraca está cheia: cabem ${max} peças. Tire uma antes de colocar outra.`,
+  missionDone: 'Missão cumprida!',
+  notYet: 'Ainda não ficou como a missão pede. Confira as posições.',
+  wrongFind: (item: string) => `Busca feita, mas a missão pede outra peça, não ${item}. Leia a missão de novo.`,
+  undo: 'Desfiz a última operação.',
+  restart: 'Voltei a barraca para o começo desta missão.',
+  win: 'Barraca arrumada! O fragmento do mapa estava embaixo da toalha bordada.',
 };

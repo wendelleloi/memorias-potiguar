@@ -1,4 +1,4 @@
-import type { Dir, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
+import type { Dir, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -6,7 +6,7 @@ import type { Dir, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, Trac
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track';
+export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track' | 'list-fair';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -72,7 +72,25 @@ export interface MathMinigame {
 }
 
 /** Acrescente aqui novos tipos de minijogo (memory...). */
-export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame;
+/** Par de cartas da memória de bordados. `pattern` é a chave do desenho em src/ui/art.ts (BORDADO_ART). */
+export interface MemoryPair {
+  id: string;
+  pattern: string;
+  label: string;
+  /** Frase sobre repetição ou simetria, mostrada ao formar o par. */
+  explanation: string;
+}
+
+/** Jogo da memória com padrões. Sem limite de tempo nem contagem de erros. */
+export interface MemoryMinigame {
+  type: 'memory';
+  instruction: string;
+  /** Fonte aberta dos fatos citados. Obrigatória. */
+  source: string;
+  pairs: MemoryPair[];
+}
+
+export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame | MemoryMinigame;
 
 export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
@@ -100,7 +118,7 @@ export interface Photo {
 export interface StoryDialogue {
   who: string;
   /** Qual rosto aparece (veja AVATARS em src/ui/art.ts). */
-  avatar: 'caju' | 'salino';
+  avatar: 'caju' | 'salino' | 'linha';
   text: string;
 }
 
@@ -180,4 +198,26 @@ export interface LoopTrackLevel extends LevelBase {
   solutionNotes: SolutionNote[];
 }
 
-export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel;
+/** Peça da barraca da feira (motor list-fair). */
+export interface FairItem {
+  id: string;
+  label: string;
+  /** Emoji decorativo; o nome é a informação. */
+  icon: string;
+}
+
+export interface ListFairLevel extends LevelBase {
+  engine: 'list-fair';
+  items: FairItem[];
+  /** Lista inicial da barraca (ids de `items`), posição 1 primeiro. */
+  initial: string[];
+  maxLength: number;
+  /** Missões em ordem. Uma só aparece depois da anterior cumprida. */
+  missions: ListMission[];
+  /** Uma lista de operações por missão. Executada nos testes: precisa cumprir todas. */
+  solution: ListOp[][];
+  /** Uma frase por missão, explicando a solução (dica 3). */
+  solutionNotes: string[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel | ListFairLevel;
