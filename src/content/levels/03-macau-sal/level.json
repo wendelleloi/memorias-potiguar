@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "03-macau-sal",
+  "engine": "salt-cart",
+  "order": 3,
+  "title": "Macau e Guamaré, o sal e o vento",
+  "city": "Macau",
+  "skills": [{ "code": "EF05CO04", "label": "Repetição e condição em algoritmos", "verify": true }],
+  "interdisciplinary": ["Matemática", "Geografia"],
+  "story": {
+    "intro": [
+      "Com dois pedaços do Mapa-Memória salvos, Tica e Caju viajaram até a Costa Branca, no litoral norte do estado.",
+      "Em Macau, Seu Salino, um salineiro, cuida do terceiro fragmento. Ele está no depósito, no fim do trilho da salina.",
+      "O carrinho de Caju precisa recolher todos os montes de sal no caminho. Mas são muitos passos para escrever um por um!",
+      "Use o bloco repita para não escrever o mesmo passo várias vezes. Use o bloco se para coletar só onde houver sal."
+    ],
+    "place": "Nas salinas de Macau, a água do mar fica em tanques rasos. O sol e o vento secam a água, e o sal fica. O Rio Grande do Norte produz quase todo o sal marinho do Brasil. Em Guamaré, cidade vizinha, o mesmo vento forte gira as torres das usinas eólicas."
+  },
+  "goal": "Programe o carrinho para recolher todo o sal e chegar ao depósito, usando no máximo 20 blocos.",
+  "grid": {
+    "rows": [
+      "###########",
+      "#S.$$.$.$.#",
+      "#########.#",
+      "#E$..$$.$.#",
+      "###########"
+    ]
+  },
+  "legend": {
+    "#": "água da salina",
+    ".": "trilho",
+    "S": "início do carrinho",
+    "E": "depósito de Seu Salino",
+    "$": "monte de sal"
+  },
+  "startDir": "E",
+  "allowedBlocks": ["forward", "turnLeft", "turnRight", "collect", "repeat", "ifSalt"],
+  "maxBlocks": 20,
+  "maxSteps": 200,
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Repita faz os blocos de dentro várias vezes. Se só faz os blocos de dentro quando a condição é verdade."
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "O pontilhado mostra o caminho. Conte as casas de cada trecho reto. Em cada casa, Caju anda e confere se há sal."
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é uma solução comentada. Depois de ler, tente montar de novo sem olhar."
+    }
+  ],
+  "solution": [
+    {
+      "type": "repeat",
+      "times": 8,
+      "body": [
+        { "type": "op", "op": "forward" },
+        { "type": "if", "cond": "saltHere", "body": [{ "type": "op", "op": "collect" }] }
+      ]
+    },
+    { "type": "op", "op": "turnRight" },
+    {
+      "type": "repeat",
+      "times": 2,
+      "body": [
+        { "type": "op", "op": "forward" },
+        { "type": "if", "cond": "saltHere", "body": [{ "type": "op", "op": "collect" }] }
+      ]
+    },
+    { "type": "op", "op": "turnRight" },
+    {
+      "type": "repeat",
+      "times": 8,
+      "body": [
+        { "type": "op", "op": "forward" },
+        { "type": "if", "cond": "saltHere", "body": [{ "type": "op", "op": "collect" }] }
+      ]
+    }
+  ],
+  "solutionNotes": [
+    "Repita 8 vezes: andar e, se houver sal, coletar. Assim Caju percorre a primeira fileira inteira.",
+    "Virar à direita: agora o carrinho aponta para baixo.",
+    "Repita 2 vezes: andar e conferir o sal. Caju desce até a segunda fileira.",
+    "Virar à direita de novo: o carrinho aponta para o depósito.",
+    "Repita 8 vezes: andar e coletar onde houver sal. Na última casa, Caju chega ao depósito."
+  ],
+  "minigame": {
+    "type": "math",
+    "instruction": "Ajude Seu Salino a fechar a conta do carregamento. Escreva só o número.",
+    "source": "Contas criadas para a história. Os números não são dados reais das salinas.",
+    "questions": [
+      {
+        "text": "Caju recolheu 8 montes de sal. Cada monte enche 3 sacas. Quantas sacas ele encheu?",
+        "answer": 24,
+        "unit": "sacas",
+        "hint": "São 8 grupos de 3 sacas. Experimente somar 3 oito vezes ou multiplicar 8 por 3.",
+        "explanation": "8 montes × 3 sacas = 24 sacas."
+      },
+      {
+        "text": "O caminhão leva 6 sacas em cada viagem. Quantas viagens ele faz para levar as 24 sacas?",
+        "answer": 4,
+        "unit": "viagens",
+        "hint": "Separe todas as sacas em grupos de seis. Depois conte quantos grupos você formou.",
+        "explanation": "24 sacas ÷ 6 sacas por viagem = 4 viagens."
+      },
+      {
+        "text": "Cada saca pesa 50 quilos. Quantos quilos o caminhão leva em uma viagem com 6 sacas?",
+        "answer": 300,
+        "unit": "quilos",
+        "hint": "Some 50 seis vezes, ou multiplique 6 por 5 e acrescente um zero.",
+        "explanation": "6 sacas × 50 quilos = 300 quilos por viagem."
+      }
+    ]
+  },
+  "reflection": {
+    "question": "Quantos blocos você precisaria sem o bloco repita?",
+    "prompt": "Explique para um colega quando usar repita e quando usar se, com um exemplo do seu dia a dia."
+  },
+  "album": {
+    "title": "Macau e Guamaré, o sal e o vento",
+    "art": "macau-sal",
+    "text": "Na Costa Branca, o sol e o vento transformam a água do mar em sal. O Rio Grande do Norte produz quase todo o sal marinho do Brasil. O vento forte do litoral também move as usinas eólicas, como as de Guamaré."
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: percebe trechos do caminho que se repetem.",
+      "Aplica com ajuda: usa repita e se com apoio das dicas.",
+      "Aplica sozinho: monta o programa com repita e se e explica por que o se evita coletas vazias."
+    ],
+    "discussion": [
+      "Por que o bloco se fica dentro do repita, e não fora dele?",
+      "Que tarefas do dia a dia repetimos várias vezes? E quais fazemos só se algo acontecer?"
+    ]
+  }
+}

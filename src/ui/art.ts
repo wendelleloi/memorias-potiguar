@@ -50,9 +50,29 @@ const mossoroLiberdade = (): string => `<svg viewBox="0 0 320 200" role="img" ar
     <path d="M274 152 V108 M274 108 L260 98 M274 108 L288 98 M274 108 L262 118 M274 108 L286 118" stroke="#17794A" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 
+const macauSal = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração das salinas de Macau com montes de sal, um carrinho no trilho e torres eólicas ao fundo">
+    <rect width="320" height="200" fill="#BFE6EC"/><circle cx="52" cy="40" r="20" fill="#FFC93C"/>
+    <rect y="96" width="320" height="104" fill="#E9DFC6"/>
+    <g stroke="#525F69" stroke-width="3" stroke-linecap="round">
+      <path d="M200 96V40M250 96V52M292 96V46"/>
+    </g>
+    <g fill="#F5EFE0" stroke="#525F69" stroke-width="2">
+      <path d="M200 40l-4-24 8 0zM200 40l22 10-4 6zM200 40l-20 12-3-6z"/>
+      <path d="M250 52l-3-18 6 0zM250 52l16 8-3 5zM250 52l-15 9-3-5z"/>
+      <path d="M292 46l-3-20 6 0zM292 46l18 9-3 5zM292 46l-17 10-3-5z"/>
+    </g>
+    <rect x="16" y="110" width="126" height="34" rx="4" fill="#9CCFD6" stroke="#0B7A8A" stroke-width="3"/>
+    <rect x="164" y="110" width="140" height="34" rx="4" fill="#C7A6D9" stroke="#6A4FB3" stroke-width="3"/>
+    <rect x="16" y="154" width="288" height="8" fill="#8A5A33"/>
+    <path d="M40 186l22-30 22 30zM96 186l18-24 18 24zM228 186l22-30 22 30z" fill="#fff" stroke="#9AA6AE" stroke-width="2"/>
+    <rect x="140" y="136" width="44" height="18" rx="3" fill="#C93D1B" stroke="#7A2411" stroke-width="3"/>
+    <circle cx="150" cy="158" r="5" fill="#3B4750"/><circle cx="174" cy="158" r="5" fill="#3B4750"/>
+    <path d="M146 136l8-10 8 10 8-8 8 8z" fill="#fff" stroke="#9AA6AE" stroke-width="1.5"/></svg>`;
+
 export const ALBUM_ART: Record<string, () => string> = {
   'forte-reis-magos': forteReisMagos,
   'mossoro-liberdade': mossoroLiberdade,
+  'macau-sal': macauSal,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();
