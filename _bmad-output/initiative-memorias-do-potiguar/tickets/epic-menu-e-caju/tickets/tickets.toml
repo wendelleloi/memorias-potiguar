@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Menu inicial com Jogar e Créditos das fotos"
+description = "Ao abrir o jogo, o aluno vê o menu com o Caju, começa a jogar ou abre a tela que lista todas as fotos com autor, licença e link."
+verify = "Abrindo o jogo só pelo teclado, o menu aparece, Jogar leva à Fase 1, Créditos das fotos lista as duas fotos com crédito e Voltar retorna ao menu; npm run check passa."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Caju redesenhado como caju-robô em todas as telas"
+description = "O Caju ganha um desenho novo, escolhido por wendell entre propostas, com expressões para as mensagens, e continua mostrando a direção na grade sem depender de cor."
+verify = "wendell aprova uma das propostas; no jogo, o Caju novo aparece na história, na grade, nas mensagens e no menu, e a Fase 1 continua jogável."
+covers = ["R3", "R4"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
