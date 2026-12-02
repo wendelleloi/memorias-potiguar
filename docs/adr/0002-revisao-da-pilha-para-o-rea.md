@@ -1,6 +1,6 @@
 # ADR 0002: Revisão da pilha para as seis fases do REA
 
-Data: 2026-12-02 · Status: proposta (aguarda confirmação do wendell sobre framework de UI)
+Data: 2026-12-02 · Status: aceita (wendell, 2026-12-02)
 
 ## Contexto
 

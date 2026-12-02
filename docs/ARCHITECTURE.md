@@ -67,7 +67,7 @@ animações, textos em `i18n/pt-BR.ts`).
 
 ## Decisões e limites conhecidos
 
-- JavaScript/DOM em vez de uma engine de jogos: ver `docs/adr/0001-stack.md`.
+- JavaScript/DOM em vez de uma engine de jogos: ver `docs/adr/0001-stack.md`. Revisão para as seis fases (sem framework, Blockly, Pages agora e PWA depois): `docs/adr/0002-revisao-da-pilha-para-o-rea.md`.
 - Sem backend. Progresso e painel do professor ainda são só da sessão atual (exportação é item do roadmap).
 - Fontes vêm do Google Fonts. Para uso 100% offline é preciso hospedá-las localmente (roadmap).
 - Os testes usam o executor nativo do Node (`node --test` com `tsx`), sem dependências extras. A interface ainda não
