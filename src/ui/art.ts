@@ -19,7 +19,7 @@ export const SPRITE = `
 export const bubbleIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${SPRITE}</svg>`;
 
 export const heroCaju = (): string =>
-  `<svg viewBox="0 0 300 300" role="img" aria-label="Caju, o robozinho com formato de cajueiro">
+  `<svg viewBox="0 0 300 300" role="img" aria-label="Caju, o robozinho com formato de caju">
     <rect width="300" height="300" rx="24" fill="#8FD3DC"/><rect y="215" width="300" height="85" fill="#0B7A8A"/>
     <circle cx="240" cy="60" r="26" fill="#FFC93C"/><g transform="translate(60 40) scale(3)">${SPRITE}</g></svg>`;
 
