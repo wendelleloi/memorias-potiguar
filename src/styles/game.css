@@ -49,6 +49,9 @@
   color: inherit;
   text-decoration: underline;
 }
+.story .photo img {
+  aspect-ratio: 16 / 9;
+}
 .album .photo {
   margin: 0;
 }
