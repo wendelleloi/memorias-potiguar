@@ -8,7 +8,7 @@
                  └──────┬───────┘
                         │
               ┌─────────▼─────────┐        ┌─────────────┐
-              │ app.ts (casca)    │───────▶│ screens/    │ história, reflexão
+              │ app.ts (casca)    │───────▶│ screens/    │ menu, créditos, história, reflexão
               │ fluxo de uma fase │───────▶│ engines/    │ puzzle (um por mecânica)
               └─────────┬─────────┘───────▶│ minigames/  │ atividade de conhecimento
                         │                  └──────┬──────┘
@@ -25,6 +25,10 @@ Duas ideias organizam tudo:
    `program-grid`). Só uma mecânica nova exige código novo.
 
 ## Fluxo de uma fase
+
+O jogo abre no **menu** (`screens/menu.ts`), com "Jogar" e "Créditos das fotos". A tela de créditos
+(`screens/credits.ts`) é montada por `content/credits.ts` a partir do campo `photo` das fases. O botão "Menu" do
+topo volta ao menu; no meio do puzzle ou do minijogo, a própria página pede confirmação antes.
 
 `história → puzzle (motor) → minijogo → reflexão e resultado`. O `app.ts` troca as telas e guarda só o essencial:
 fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HTML) e um `EngineContext`

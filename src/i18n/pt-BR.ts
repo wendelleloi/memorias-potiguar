@@ -53,3 +53,26 @@ export const msg = {
   experimentDoor: 'Caju chegou à porta sem a chave e ela não abriu. Mudar a ordem mudou o resultado.',
   experimentOther: 'O resultado mudou: Caju não chegou ao fragmento.',
 };
+
+/** Menu inicial e créditos. */
+export const menuText = {
+  title: 'Memórias do Potiguar',
+  intro: [
+    'O Mapa-Memória do Rio Grande do Norte se partiu em pedaços.',
+    'Ajude Tica e o Caju a recuperar cada pedaço, de cidade em cidade.',
+  ],
+  play: 'Jogar',
+  credits: 'Créditos das fotos',
+  listen: 'Ouvir',
+  menu: 'Menu',
+  creditsTitle: 'Créditos das fotos',
+  creditsIntro: 'As fotos dos lugares vêm do Wikimedia Commons, com licença aberta. Obrigado a quem fotografou!',
+  creditsEmpty: 'Ainda não há fotos no jogo.',
+  creditsOthers:
+    'Ilustrações e o Caju são da equipe do projeto, com licença CC BY-SA 4.0. As fontes Atkinson Hyperlegible e Fredoka usam a licença SIL OFL 1.1. A lista completa está no arquivo CREDITS.md do projeto.',
+  back: 'Voltar ao menu',
+  leaveTitle: 'Voltar ao menu?',
+  leaveText: 'Você vai sair desta fase. O que fez aqui não fica guardado.',
+  leaveYes: 'Sim, ir ao menu',
+  leaveNo: 'Continuar jogando',
+};
