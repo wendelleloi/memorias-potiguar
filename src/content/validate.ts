@@ -1,9 +1,26 @@
-import { DIRS, OPS, evaluateLocks, initialSwitchState, parseGrid, run, type LogicExpr, type Op } from '../core';
-import { gridSpec, logicLocksSpec } from './spec';
-import type { LogicLocksLevel, ProgramGridLevel } from './types';
+import {
+  CART_CONDS,
+  CART_OPS,
+  DIRS,
+  OPS,
+  countBlocks,
+  evaluateLocks,
+  initialSwitchState,
+  parseCartGrid,
+  parseGrid,
+  run,
+  runCart,
+  type CartStmt,
+  type LogicExpr,
+  type Op,
+} from '../core';
+import { cartSpec, gridSpec, logicLocksSpec } from './spec';
+import type { LogicLocksLevel, ProgramGridLevel, SaltCartLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'salt-cart'];
+const CART_CHARS = new Set(['#', '.', 'S', 'E', '$']);
+const CART_BLOCKS = ['forward', 'turnLeft', 'turnRight', 'collect', 'repeat', 'ifSalt'];
 const GRID_CHARS = new Set(['#', '.', 'S', 'K', 'D', 'E']);
 const HINT_TYPES = ['concept', 'visual', 'solution'];
 /** Frases longas dificultam a leitura em voz alta no 5º ano. */
@@ -101,6 +118,18 @@ export function validateLevel(raw: unknown): string[] {
     if (st.length >= 2 && new Set(st.map((s) => s.answer)).size < 2) {
       err('minigame.statements deve ter ao menos uma afirmação verdadeira e uma falsa.');
     }
+  } else if (mg.type === 'math') {
+    if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+    if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos.');
+    const qs: Obj[] = Array.isArray(mg.questions) ? mg.questions : [];
+    if (qs.length < 2) err('minigame.questions precisa de ao menos 2 contas.');
+    qs.forEach((q, i) => {
+      if (!isObj(q) || !isStr(q.text) || !Number.isInteger(q.answer) || !isStr(q.unit) || !isStr(q.hint) || !isStr(q.explanation)) {
+        err(`minigame.questions[${i}] precisa de text, answer (inteiro), unit, hint e explanation.`);
+      } else if (q.hint.includes(String(q.answer))) {
+        err(`minigame.questions[${i}].hint não pode entregar a resposta (${q.answer}).`);
+      }
+    });
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -112,6 +141,7 @@ export function validateLevel(raw: unknown): string[] {
 
   if (l.engine === 'program-grid') validateProgramGrid(l, err);
   if (l.engine === 'logic-locks') validateLogicLocks(l, err);
+  if (l.engine === 'salt-cart') validateSaltCart(l, err);
   return errs;
 }
 
@@ -296,4 +326,92 @@ function validateLogicLocks(l: Obj, err: (m: string) => void): void {
       err(`reflection.experiment.switchId "${String(l.reflection.experiment.switchId)}" não existe em switches.`);
     }
   }
+}
+
+/** Confere a árvore do programa (só dados conhecidos) e devolve os tipos de bloco usados. */
+function checkCartProgram(list: unknown, path: string, used: Set<string>, err: (m: string) => void): boolean {
+  if (!Array.isArray(list)) {
+    err(`${path} deve ser uma lista de blocos.`);
+    return false;
+  }
+  return list.every((st: Obj, i: number) => {
+    const at = `${path}[${i}]`;
+    if (!isObj(st)) {
+      err(`${at} deve ser um bloco.`);
+      return false;
+    }
+    if (st.type === 'op') {
+      if (!CART_OPS.includes(st.op)) {
+        err(`${at}.op deve ser ${CART_OPS.join(', ')}.`);
+        return false;
+      }
+      used.add(st.op);
+      return true;
+    }
+    if (st.type === 'repeat') {
+      used.add('repeat');
+      if (!Number.isInteger(st.times) || st.times < 1 || st.times > 20) {
+        err(`${at}.times deve ser um inteiro de 1 a 20.`);
+        return false;
+      }
+      return checkCartProgram(st.body, `${at}.body`, used, err);
+    }
+    if (st.type === 'if') {
+      used.add('ifSalt');
+      if (!CART_CONDS.includes(st.cond)) {
+        err(`${at}.cond deve ser ${CART_CONDS.join(', ')}.`);
+        return false;
+      }
+      return checkCartProgram(st.body, `${at}.body`, used, err);
+    }
+    err(`${at}.type deve ser op, repeat ou if.`);
+    return false;
+  });
+}
+
+function validateSaltCart(l: Obj, err: (m: string) => void): void {
+  const rows: unknown = l.grid?.rows;
+  if (!Array.isArray(rows) || rows.length === 0 || !rows.every((r) => typeof r === 'string')) {
+    err('grid.rows deve ser uma lista de textos.');
+    return;
+  }
+  const text = (rows as string[]).join('');
+  for (const ch of new Set(text)) if (!CART_CHARS.has(ch)) err(`Caractere inválido na grade: "${ch}". Use # . S E $.`);
+  for (const ch of ['S', 'E']) {
+    const n = text.split(ch).length - 1;
+    if (n !== 1) err(`A grade precisa de exatamente um "${ch}" (encontrados: ${n}).`);
+  }
+  if (!text.includes('$')) err('A grade precisa de ao menos um monte de sal ($).');
+  try {
+    parseCartGrid(cartSpec(l as SaltCartLevel));
+  } catch (e) {
+    err((e as Error).message);
+    return;
+  }
+  if (!DIRS.includes(l.startDir)) err('startDir deve ser N, E, S ou W.');
+  if (!isPosInt(l.maxBlocks)) err('maxBlocks deve ser um inteiro maior que 0.');
+  if (!isPosInt(l.maxSteps)) err('maxSteps deve ser um inteiro maior que 0.');
+  if (!isObj(l.legend)) err('legend é obrigatório.');
+  const allowed: unknown[] = Array.isArray(l.allowedBlocks) ? l.allowedBlocks : [];
+  if (allowed.length === 0 || !allowed.every((b) => CART_BLOCKS.includes(b as string))) {
+    err(`allowedBlocks deve usar só: ${CART_BLOCKS.join(', ')}.`);
+  }
+  if (!Array.isArray(l.solutionNotes) || l.solutionNotes.length === 0 || !l.solutionNotes.every(isStr)) {
+    err('solutionNotes deve ser uma lista de frases explicando a solução.');
+  }
+
+  const used = new Set<string>();
+  if (!Array.isArray(l.solution) || l.solution.length === 0) {
+    err('solution é obrigatória.');
+    return;
+  }
+  if (!checkCartProgram(l.solution, 'solution', used, err)) return;
+  const notAllowed = [...used].filter((b) => !allowed.includes(b));
+  if (notAllowed.length) err(`solution usa blocos que não estão em allowedBlocks: ${notAllowed.join(', ')}.`);
+  const n = countBlocks(l.solution as CartStmt[]);
+  if (isPosInt(l.maxBlocks) && n > Math.floor(l.maxBlocks * 0.7)) {
+    err(`solution (${n} blocos) deve usar no máximo 70% de maxBlocks (${Math.floor(l.maxBlocks * 0.7)}).`);
+  }
+  const result = runCart(cartSpec(l as SaltCartLevel), l.solution as CartStmt[]);
+  if (result.status !== 'success') err(`A solution não leva todo o sal ao depósito (resultado: ${result.status}).`);
 }

@@ -1,4 +1,4 @@
-import type { Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
+import type { CartStmt, Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -6,7 +6,7 @@ import type { Dir, LogicLock, LogicSwitch, Op, SwitchState } from '../core';
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid' | 'logic-locks';
+export type EngineId = 'program-grid' | 'logic-locks' | 'salt-cart';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -52,8 +52,29 @@ export interface TrueFalseMinigame {
   statements: TrueFalseStatement[];
 }
 
-/** Acrescente aqui novos tipos de minijogo (math, memory...). */
-export type Minigame = TimelineMinigame | TrueFalseMinigame;
+export interface MathQuestion {
+  text: string;
+  /** Resposta: número inteiro. */
+  answer: number;
+  /** Palavra depois do campo de resposta (ex.: "sacas", "viagens"). */
+  unit: string;
+  /** Pista mostrada quando a resposta ainda não está certa. Nunca entrega o número. */
+  hint: string;
+  /** Explicação mostrada ao acertar (ex.: "6 viagens × 4 sacas = 24 sacas."). */
+  explanation: string;
+}
+
+/** Minijogo de contas (multiplicação e divisão) ligadas à história da fase. */
+export interface MathMinigame {
+  type: 'math';
+  instruction: string;
+  /** Fonte aberta dos fatos citados no contexto. Os números das contas podem ser fictícios, se o texto disser. */
+  source: string;
+  questions: MathQuestion[];
+}
+
+/** Acrescente aqui novos tipos de minijogo (memory...). */
+export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame;
 
 export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
@@ -131,4 +152,24 @@ export interface LogicLocksLevel extends LevelBase {
   solutionNotes: LogicSolutionNote[];
 }
 
-export type Level = ProgramGridLevel | LogicLocksLevel;
+/** Blocos da caixa de ferramentas do motor salt-cart. */
+export type CartBlockKind = 'forward' | 'turnLeft' | 'turnRight' | 'collect' | 'repeat' | 'ifSalt';
+
+/** Fase 3: carrinho de sal programado com blocos (Blockly), com repetição e condição. */
+export interface SaltCartLevel extends LevelBase {
+  engine: 'salt-cart';
+  /** # água da salina, . trilho, S início, E depósito, $ monte de sal. */
+  grid: { rows: string[] };
+  legend: Record<string, string>;
+  startDir: Dir;
+  allowedBlocks: CartBlockKind[];
+  /** Limite de blocos: pequeno o bastante para exigir "repita". */
+  maxBlocks: number;
+  maxSteps: number;
+  /** Obrigatória e verificada nos testes: precisa levar todo o sal ao depósito. */
+  solution: CartStmt[];
+  /** Explicação da solução, uma frase por parte do programa (dica 3). */
+  solutionNotes: string[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel | SaltCartLevel;

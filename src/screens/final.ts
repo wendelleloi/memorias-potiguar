@@ -56,7 +56,7 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
             <dt>Execuções com erro</dt><dd>${result.errors}</dd>
             <dt>Dicas abertas</dt><dd>${HINT_NAMES[result.hintLevel]}</dd>
             <dt>Copiou a solução</dt><dd>${result.usedSolution ? 'sim' : 'não'}</dd>
-            ${result.minBlocks > 0 ? `<dt>Blocos usados</dt><dd>${result.program.length} (mínimo ${result.minBlocks})</dd>` : ''}
+            ${result.minBlocks > 0 ? `<dt>Blocos usados</dt><dd>${result.blocksUsed ?? result.program.length} (mínimo ${result.minBlocks})</dd>` : ''}
             <dt>Tempo no puzzle</dt><dd>${mm} min ${ss} s</dd>
           </dl>
           <div style="margin-top:12px">

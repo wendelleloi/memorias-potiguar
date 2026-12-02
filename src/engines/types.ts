@@ -12,6 +12,8 @@ export interface PuzzleResult {
   usedSolution: boolean;
   /** Programa final (motores sem programa podem deixar vazio). */
   program: Op[];
+  /** Blocos do programa final, quando ele não é uma lista simples (motor salt-cart). */
+  blocksUsed?: number;
   minBlocks: number;
   seconds: number;
   /** Estado final das alavancas (motor logic-locks). */

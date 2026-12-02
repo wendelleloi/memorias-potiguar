@@ -22,6 +22,7 @@ export const STEP_TITLES = ['História', 'Puzzle', 'Atividade', 'Reflexão'] as 
 export const MINIGAME_STEP_TITLE = {
   timeline: 'Linha do tempo',
   truefalse: 'Verdadeiro ou falso',
+  math: 'Contas do carregamento',
 } as const;
 
 export const logicMsg = {
@@ -75,4 +76,27 @@ export const menuText = {
   leaveText: 'Você vai sair desta fase. O que fez aqui não fica guardado.',
   leaveYes: 'Sim, ir ao menu',
   leaveNo: 'Continuar jogando',
+};
+
+/** Mensagens do Caju no carrinho de sal (Fase 3). */
+export const cartMsg = {
+  loading: 'Carregando os blocos…',
+  loadError: 'Não consegui abrir os blocos. Recarregue a página.',
+  hello: 'Oi! Encaixe os blocos embaixo de "quando começar" e aperte Executar.',
+  empty: 'Encaixe pelo menos um bloco embaixo de "quando começar".',
+  loose: (n: number) =>
+    n === 1 ? 'Tem 1 bloco solto. Ele não roda.' : `Tem ${n} blocos soltos. Eles não rodam.`,
+  tooMany: (n: number, max: number) => `Seu programa tem ${n} blocos. O limite é ${max}. Use "repita" para economizar.`,
+  reset: 'Voltei o carrinho para o início.',
+  running: (label: string) => `Agora: ${label}.`,
+  checkYes: 'Tem sal aqui? Sim!',
+  checkNo: 'Tem sal aqui? Não.',
+  collect: 'Coletei um monte de sal!',
+  nothing: 'Não tem sal aqui para coletar.',
+  bump: (n: number) => `Ops! No passo ${n} o trilho acabou. Veja o bloco destacado.`,
+  limit: 'Passos demais! Confira os números dentro de "repita".',
+  incomplete: 'O programa acabou, mas o carrinho não chegou ao depósito.',
+  leftSalt: (falta: number) =>
+    falta === 1 ? 'Cheguei ao depósito, mas ficou 1 monte de sal para trás.' : `Cheguei ao depósito, mas ficaram ${falta} montes de sal para trás.`,
+  win: 'Consegui! Todo o sal chegou ao depósito.',
 };

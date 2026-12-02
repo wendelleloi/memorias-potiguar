@@ -6,6 +6,8 @@
 import * as Blockly from 'blockly/core';
 import * as PtBr from 'blockly/msg/pt-br';
 import { CART_OPS, type CartOp, type CartStmt } from '../../core';
+import type { CartBlockKind } from '../../content/types';
+import { BLOCKLY_MSG_PT } from './blockly-msg-pt';
 
 const COLORS = { move: '#0b7a8a', turn: '#b58500', act: '#c93d1b', control: '#6a4fb3', start: '#44606a' } as const;
 
@@ -34,6 +36,7 @@ function defineBlocks(): void {
   if (defined) return;
   defined = true;
   Blockly.setLocale(PtBr as unknown as Record<string, string>);
+  Blockly.setLocale(BLOCKLY_MSG_PT);
   Blockly.common.defineBlocksWithJsonArray([
     {
       type: 'cart_start',
@@ -74,13 +77,11 @@ function defineBlocks(): void {
   ]);
 }
 
-/** Blocos disponíveis na fase, na ordem da caixa de ferramentas. */
-export type CartBlockKind = CartOp | 'repeat' | 'ifSalt';
 
 function toolbox(kinds: readonly CartBlockKind[]): Blockly.utils.toolbox.ToolboxDefinition {
   const type = (k: CartBlockKind): string =>
     k === 'repeat' ? 'cart_repeat' : k === 'ifSalt' ? 'cart_if_salt' : OP_BLOCK[k];
-  return { kind: 'flyoutToolbox', contents: kinds.map((k) => ({ kind: 'block', type: type(k) })) };
+  return { kind: 'flyoutToolbox', contents: kinds.map((k) => ({ kind: 'block', type: type(k), gap: 14 })) };
 }
 
 const BLOCK_OP: Record<string, CartOp> = Object.fromEntries(CART_OPS.map((op) => [OP_BLOCK[op], op]));
@@ -119,11 +120,14 @@ export function createCartEditor(host: HTMLElement, kinds: readonly CartBlockKin
   defineBlocks();
   const ws = Blockly.inject(host, {
     toolbox: toolbox(kinds),
+    // Imagens do próprio pacote, servidas pelo jogo (offline). Caminho relativo por causa de base './'.
+    media: 'blockly-media/',
     trashcan: true,
     sounds: false,
     renderer: 'zelos',
     move: { scrollbars: true, drag: true, wheel: false },
-    zoom: { controls: true, startScale: 0.9 },
+    // Tela estreita (celular): blocos menores para caber a caixa de blocos e a área de montar.
+    zoom: { controls: true, startScale: host.clientWidth < 600 ? 0.7 : 0.9 },
     grid: { spacing: 24, length: 2, colour: '#dbe7e5', snap: true },
   });
   const start = () => ws.getTopBlocks(false).find((b) => b.type === 'cart_start') ?? null;
@@ -137,7 +141,8 @@ export function createCartEditor(host: HTMLElement, kinds: readonly CartBlockKin
     b.moveBy(24, 24);
     return b;
   };
-  ensureStart();
+  // Garante que "quando começar" apareça fora da caixa de blocos, mesmo em tela estreita.
+  ws.scrollBoundsIntoView(ensureStart().getBoundingRectangle());
 
   const build = (list: readonly CartStmt[], parent: Blockly.Connection | null): void => {
     let conn = parent;

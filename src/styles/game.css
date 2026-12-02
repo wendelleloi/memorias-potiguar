@@ -632,6 +632,102 @@ details dd {
   }
 }
 
+/* Puzzle: motor salt-cart (Fase 3) */
+.cart {
+  display: grid;
+  gap: 20px;
+}
+.brine-ln {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.5;
+  stroke-width: 2;
+}
+.rail {
+  stroke: var(--wood);
+  stroke-opacity: 0.25;
+  stroke-width: 6;
+}
+.count .over {
+  color: var(--bad);
+}
+.blocks-area {
+  display: grid;
+  gap: 10px;
+}
+.blocks-area h3 small {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.blockly-host {
+  height: clamp(360px, 55vh, 520px);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.blockly-host > p {
+  padding: 16px;
+}
+.kbd-help ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+kbd {
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  padding: 0 6px;
+  background: var(--surface);
+}
+.sol-notes {
+  margin: 8px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+/* Minijogo de contas */
+.math {
+  display: grid;
+  gap: 14px;
+  padding-left: 22px;
+  margin: 0;
+}
+.math li {
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.math li.ok {
+  border-color: var(--ok);
+}
+.math li.no {
+  border-color: var(--bad);
+}
+.math p {
+  margin: 0 0 8px;
+}
+.math input {
+  font: inherit;
+  font-size: 1.2rem;
+  width: 5.5em;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.math .mark {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
 /* Menu inicial */
 .menu {
   display: grid;
