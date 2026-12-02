@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Fase 4: lista da feira do Seridó e memória de bordados"
+description = "O aluno insere, remove e busca peças na lista da barraca da feira, cumprindo missões em ordem, e depois joga a memória de padrões de bordado."
+verify = "Só pelo teclado e só com o mouse: as três missões (inserir, remover o repetido, buscar) se cumprem, a memória fecha os pares sem limite de tempo, e o mapa abre a Fase 4 depois da Fase 3; npm run check passa."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "medium"
+refine = false
