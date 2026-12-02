@@ -10,7 +10,7 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (`program-grid`, `logic-locks` ou `loop-track`). |
+| `engine` | texto | Motor implementado (`program-grid`, `logic-locks`, `loop-track` ou `list-fair`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `map` | objeto | `{ "lat": -5.795, "lon": -35.209 }`: sede do município, em graus (aproximado). Põe a fase no mapa do RN; o validador recusa pontos fora do estado. |
@@ -96,6 +96,45 @@ Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
 
 O aluno divide `total` por `groupSize` olhando o desenho (uma linha por grupo) e depois confere pela multiplicação.
 `total` deve ser divisível por `groupSize`, ter no máximo 60 e dar de 2 a 10 grupos.
+
+## Minijogo `memory`
+
+```json
+{
+  "type": "memory",
+  "instruction": "Vire duas cartas por vez e ache os pares de padrões de bordado.",
+  "source": "Fonte aberta dos fatos (obrigatória)",
+  "pairs": [{ "id": "flor", "pattern": "flor", "label": "Flor", "explanation": "A mesma pétala se repete seis vezes." }]
+}
+```
+
+- De 3 a 8 pares, cada um com um `pattern` diferente. `pattern` é a chave do desenho em `BORDADO_ART`
+  (`src/ui/art.ts`); um teste confere que o desenho existe.
+- `explanation` aparece ao formar o par. Sem tempo e sem contagem de erros.
+
+## Motor `list-fair`
+
+Uma lista de peças com posições numeradas (a barraca da feira). O aluno cumpre missões em ordem com três operações,
+que são dados: `insert` (peça e posição), `remove` (posição) e `find` (peça, busca da posição 1 em diante).
+
+```json
+{
+  "items": [{ "id": "toalha", "label": "toalha bordada", "icon": "🧵" }],
+  "initial": ["chapeu", "queijo", "novelo", "doce", "queijo"],
+  "maxLength": 7,
+  "missions": [
+    { "type": "edit", "text": "Coloque a toalha bordada na posição 3.", "target": ["chapeu", "queijo", "toalha", "novelo", "doce", "queijo"] },
+    { "type": "find", "text": "Busque o doce de leite na lista.", "item": "doce" }
+  ],
+  "solution": [[{ "op": "insert", "item": "toalha", "at": 3 }], [{ "op": "find", "item": "doce" }]],
+  "solutionNotes": ["Uma frase por missão."]
+}
+```
+
+- `edit` se cumpre quando a lista fica igual a `target`; `find`, quando o aluno busca a peça certa.
+- `solution` tem uma lista de operações por missão e **é executada nos testes**: precisa cumprir todas, em ordem.
+- A lista inicial não pode já cumprir a primeira missão. `icon` é decorativo: o nome é a informação.
+- Inserir aceita da posição 1 até o fim + 1 (sem buraco); a barraca não passa de `maxLength`.
 
 ## Motor `loop-track`
 

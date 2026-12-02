@@ -1240,3 +1240,190 @@ details dd {
   padding: 6px 12px;
   font-size: 0.95rem;
 }
+/* Puzzle: motor list-fair (lista da feira, Fase 4) */
+.lf-title {
+  margin: 0 0 8px;
+}
+.lf-title small {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.lf-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.slot {
+  display: grid;
+  grid-template-columns: 44px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  transition: transform 0.25s ease;
+}
+.slot .pos {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sea);
+  color: #fff;
+  font: 700 1.1rem var(--font-display);
+}
+.slot .ic {
+  font-size: 1.6rem;
+}
+.slot .nm {
+  font-weight: 700;
+}
+.slot.empty {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+.slot.empty .pos {
+  background: transparent;
+  color: var(--ink-2);
+  border: 2px dashed var(--line);
+}
+.slot.empty .nm {
+  font-weight: 400;
+  grid-column: 3 / -1;
+}
+.slot.look {
+  border-color: #b58500;
+  transform: translateX(6px);
+}
+.slot.found,
+.slot.new {
+  border-color: var(--ok);
+  border-width: 3px;
+}
+.slot .tag.look,
+.slot .tag.ok {
+  font-size: 0.85rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg);
+}
+.slot .tag.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+.mission p {
+  margin: 0;
+}
+.mission .kick {
+  font: 600 0.95rem var(--font-display);
+  color: var(--sea);
+}
+.lf-ops {
+  display: grid;
+  gap: 10px;
+}
+.lf-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.lf-op > b {
+  min-width: 5.5em;
+  font-family: var(--font-display);
+}
+.lf-op select {
+  min-height: 44px;
+  font: inherit;
+  padding: 4px 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.lf-log {
+  margin: 4px 0 0;
+  padding-left: 22px;
+}
+.lf-target {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.lf-target .pos {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--sea);
+  font-weight: 700;
+}
+
+/* Minijogo: memória dos bordados */
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.mem-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 150px;
+  padding: 8px;
+  border: 3px solid var(--sea);
+  border-radius: 16px;
+  background: repeating-linear-gradient(45deg, var(--sea) 0 10px, #0e8c9e 10px 20px);
+  color: #fff;
+  font: 600 1rem var(--font-display);
+  cursor: pointer;
+}
+.mem-card .back {
+  font-size: 2.6rem;
+}
+.mem-card.open {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.mem-card.matched {
+  border-color: var(--ok);
+  cursor: default;
+}
+.mem-card svg {
+  width: 80px;
+  height: 80px;
+}
+.mem-card .tag.ok {
+  color: var(--ok);
+  font-size: 0.85rem;
+}
+.mem-found {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}
+.lf-log .muted {
+  list-style: none;
+  margin-left: -22px;
+}

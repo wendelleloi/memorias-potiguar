@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "04-serido-feira",
+  "engine": "list-fair",
+  "order": 4,
+  "title": "Seridó e a lista da feira",
+  "city": "Caicó e Currais Novos",
+  "map": { "lat": -6.458, "lon": -37.098 },
+  "skills": [{ "code": "EF05CO01", "label": "Listas: inserir, remover e buscar", "verify": true }],
+  "interdisciplinary": ["Arte", "Matemática"],
+  "story": {
+    "intro": [
+      "Com três pedaços do Mapa-Memória salvos, Tica e Caju seguiram para o sertão, na região do Seridó.",
+      "Em Caicó, a feira está cheia. Dona Linha, uma bordadeira, viu o quarto fragmento entre as peças da sua barraca.",
+      "Mas a barraca está bagunçada. Para achar o fragmento, é preciso arrumar a lista de peças, posição por posição."
+    ],
+    "dialogue": {
+      "who": "Dona Linha",
+      "avatar": "linha",
+      "text": "Cada peça tem seu lugar, como cada ponto no bordado. Vamos arrumar a lista juntos?"
+    },
+    "place": "O Seridó fica no sertão do Rio Grande do Norte. Em Caicó, muitas bordadeiras fazem bordados à mão, com pontos que se repetem. A cidade também é conhecida pela Festa de Sant'Ana, em julho. Perto dali, em Currais Novos, fica o Cânion dos Apertados."
+  },
+  "goal": "Cumpra as três missões de Dona Linha: inserir, remover e buscar peças na lista da barraca.",
+  "items": [
+    { "id": "chapeu", "label": "chapéu de couro", "icon": "🤠" },
+    { "id": "queijo", "label": "queijo de manteiga", "icon": "🧀" },
+    { "id": "toalha", "label": "toalha bordada", "icon": "🧵" },
+    { "id": "novelo", "label": "novelo de linha", "icon": "🧶" },
+    { "id": "doce", "label": "doce de leite", "icon": "🍯" }
+  ],
+  "initial": ["chapeu", "queijo", "novelo", "doce", "queijo"],
+  "maxLength": 7,
+  "missions": [
+    {
+      "type": "edit",
+      "text": "Coloque a toalha bordada na posição 3.",
+      "target": ["chapeu", "queijo", "toalha", "novelo", "doce", "queijo"]
+    },
+    {
+      "type": "edit",
+      "text": "Há um queijo repetido. Retire o queijo que está mais perto do fim da lista.",
+      "target": ["chapeu", "queijo", "toalha", "novelo", "doce"]
+    },
+    { "type": "find", "text": "Um cliente quer doce de leite. Busque o doce de leite na lista.", "item": "doce" }
+  ],
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Numa lista, cada peça tem uma posição. Ao inserir, as peças depois andam uma casa. Ao remover, elas voltam uma casa."
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "Compare a barraca com a lista abaixo, posição por posição. Onde está a diferença?"
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é a solução comentada da missão atual. Depois, tente a próxima sozinho."
+    }
+  ],
+  "solution": [
+    [{ "op": "insert", "item": "toalha", "at": 3 }],
+    [{ "op": "remove", "at": 6 }],
+    [{ "op": "find", "item": "doce" }]
+  ],
+  "solutionNotes": [
+    "Inserir a toalha na posição 3 empurra o novelo, o doce e o queijo uma casa para a frente.",
+    "O queijo repetido ficou na posição 6. Remover a posição 6 tira só ele.",
+    "A busca olha da posição 1 em diante. O doce está na posição 5, então ela olha 5 posições."
+  ],
+  "minigame": {
+    "type": "memory",
+    "instruction": "Vire duas cartas por vez e ache os pares de padrões de bordado. Não tem pressa.",
+    "source": "Padrões desenhados pela equipe, inspirados em pontos comuns de bordado.",
+    "pairs": [
+      { "id": "flor", "pattern": "flor", "label": "Flor", "explanation": "A mesma pétala se repete seis vezes, girando em volta do miolo." },
+      { "id": "losango", "pattern": "losango", "label": "Losangos", "explanation": "O losango se repete três vezes em fila, sempre do mesmo tamanho." },
+      { "id": "zigue", "pattern": "zigue", "label": "Zigue-zague", "explanation": "A linha sobe e desce sempre no mesmo ritmo. Isso é repetição." },
+      { "id": "cruz", "pattern": "cruz", "label": "Ponto cruz", "explanation": "Nove pontos em cruz formam uma grade de três por três." },
+      { "id": "folha", "pattern": "folha", "label": "Ramo", "explanation": "As folhas de um lado espelham as do outro lado. Isso é simetria." },
+      { "id": "estrela", "pattern": "estrela", "label": "Estrela", "explanation": "A estrela tem cinco pontas iguais, uma depois da outra." }
+    ]
+  },
+  "reflection": {
+    "question": "Por que as peças mudam de posição quando você insere uma peça no meio da lista?",
+    "prompt": "Explique para um colega como você buscaria um nome numa lista de chamada."
+  },
+  "album": {
+    "title": "Seridó: bordado e sertão",
+    "art": "serido-feira",
+    "text": "No Seridó, as bordadeiras repetem pontos para formar flores e folhas. Em Caicó, a Festa de Sant'Ana reúne muita gente em julho. Em Currais Novos fica o Cânion dos Apertados."
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: diz em que posição está cada peça da lista.",
+      "Aplica com ajuda: insere, remove e busca usando as dicas.",
+      "Aplica sozinho: cumpre as missões sem dicas e explica por que as posições mudam."
+    ],
+    "discussion": [
+      "Quantas posições a busca precisa olhar se a peça estiver no fim da lista?",
+      "Onde usamos listas no dia a dia? Pense na fila da merenda e na lista de compras."
+    ]
+  }
+}

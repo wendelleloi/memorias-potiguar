@@ -4,3 +4,5 @@ export { run, step } from './interpreter';
 export * from './logic';
 export * from './track';
 export * from './progress';
+export * from './list';
+export * from './memory';

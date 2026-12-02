@@ -12,16 +12,19 @@ import {
   removeConditions,
   run,
   runTrack,
+  runAllMissions,
+  sameList,
+  type ListOp,
   type LogicExpr,
   type Op,
   type TrackCmd,
 } from '../core';
-import { gridSpec, logicLocksSpec, trackSpec } from './spec';
-import type { LogicLocksLevel, LoopTrackLevel, ProgramGridLevel } from './types';
+import { gridSpec, listSpec, logicLocksSpec, trackSpec } from './spec';
+import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track'];
-const AVATARS = ['caju', 'salino'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair'];
+const AVATARS = ['caju', 'salino', 'linha'];
 /** Limites do minijogo math: o desenho em grupos precisa caber na tela. */
 const MATH_MAX_TOTAL = 60;
 const MATH_MAX_GROUPS = 10;
@@ -135,6 +138,8 @@ export function validateLevel(raw: unknown): string[] {
     }
   } else if (mg.type === 'math') {
     validateMath(mg, err);
+  } else if (mg.type === 'memory') {
+    validateMemory(mg, err);
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -152,6 +157,7 @@ export function validateLevel(raw: unknown): string[] {
   if (l.engine === 'program-grid') validateProgramGrid(l, err);
   if (l.engine === 'logic-locks') validateLogicLocks(l, err);
   if (l.engine === 'loop-track') validateLoopTrack(l, err);
+  if (l.engine === 'list-fair') validateListFair(l, err);
   return errs;
 }
 
@@ -470,4 +476,83 @@ function validateLogicLocks(l: Obj, err: (m: string) => void): void {
       err(`reflection.experiment.switchId "${String(l.reflection.experiment.switchId)}" não existe em switches.`);
     }
   }
+}
+
+function validateMemory(mg: Obj, err: (m: string) => void): void {
+  if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+  if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos da fase.');
+  const pairs: Obj[] = Array.isArray(mg.pairs) ? mg.pairs : [];
+  if (pairs.length < 3 || pairs.length > 8) err('minigame.pairs precisa de 3 a 8 pares.');
+  pairs.forEach((p, i) => {
+    if (!isObj(p) || !isStr(p.id) || !isStr(p.pattern) || !isStr(p.label) || !isStr(p.explanation)) {
+      err(`minigame.pairs[${i}] precisa de id, pattern, label e explanation.`);
+    } else longSentences(p.explanation).forEach((s) => err(`Frase longa demais na memória: "${s.slice(0, 50)}…"`));
+  });
+  const ids = pairs.map((p) => p?.id);
+  if (new Set(ids).size !== ids.length) err('minigame.pairs tem id repetido.');
+  const patterns = pairs.map((p) => p?.pattern);
+  if (new Set(patterns).size !== patterns.length) err('minigame.pairs tem pattern repetido: cada par precisa de um desenho diferente.');
+}
+
+function checkListOp(op: Obj, at: string, itemIds: Set<string>, err: (m: string) => void): boolean {
+  if (!isObj(op) || !['insert', 'remove', 'find'].includes(op.op)) {
+    err(`${at}.op deve ser insert, remove ou find.`);
+    return false;
+  }
+  if ((op.op === 'insert' || op.op === 'find') && !itemIds.has(op.item)) {
+    err(`${at}.item "${String(op.item)}" não existe em items.`);
+    return false;
+  }
+  if ((op.op === 'insert' || op.op === 'remove') && !isPosInt(op.at)) {
+    err(`${at}.at deve ser uma posição (1, 2, 3...).`);
+    return false;
+  }
+  return true;
+}
+
+function validateListFair(l: Obj, err: (m: string) => void): void {
+  const items: Obj[] = Array.isArray(l.items) ? l.items : [];
+  if (items.length < 3) err('items precisa de ao menos 3 peças.');
+  items.forEach((it, i) => {
+    if (!isObj(it) || !isStr(it.id) || !isStr(it.label) || !isStr(it.icon)) err(`items[${i}] precisa de id, label e icon.`);
+  });
+  const ids = new Set<string>(items.map((it) => it?.id));
+  if (ids.size !== items.length) err('items tem id repetido.');
+  const initial: unknown[] = Array.isArray(l.initial) ? l.initial : [];
+  if (initial.length === 0) err('initial precisa de ao menos uma peça.');
+  initial.forEach((x, i) => {
+    if (!ids.has(x as string)) err(`initial[${i}] "${String(x)}" não existe em items.`);
+  });
+  if (!isPosInt(l.maxLength) || l.maxLength < initial.length) err('maxLength deve ser um inteiro maior ou igual ao tamanho de initial.');
+
+  const missions: Obj[] = Array.isArray(l.missions) ? l.missions : [];
+  if (missions.length === 0) err('missions precisa de ao menos uma missão.');
+  missions.forEach((m, i) => {
+    const at = `missions[${i}]`;
+    if (!isObj(m) || !isStr(m.text)) return err(`${at} precisa de text.`);
+    longSentences(m.text).forEach((s) => err(`Frase longa demais em ${at}: "${s.slice(0, 50)}…"`));
+    if (m.type === 'edit') {
+      if (!Array.isArray(m.target) || !m.target.every((x: unknown) => ids.has(x as string))) err(`${at}.target deve usar ids de items.`);
+    } else if (m.type === 'find') {
+      if (!ids.has(m.item)) err(`${at}.item "${String(m.item)}" não existe em items.`);
+    } else err(`${at}.type deve ser edit ou find.`);
+  });
+
+  if (!Array.isArray(l.solutionNotes) || l.solutionNotes.length !== missions.length || !l.solutionNotes.every(isStr)) {
+    err('solutionNotes precisa de uma frase por missão.');
+  }
+  const solution: unknown[] = Array.isArray(l.solution) ? l.solution : [];
+  if (solution.length !== missions.length) return err('solution precisa de uma lista de operações por missão.');
+  const okOps = solution.every(
+    (ops, i) =>
+      Array.isArray(ops) && ops.length > 0 && ops.every((op: Obj, j: number) => checkListOp(op, `solution[${i}][${j}]`, ids, err)),
+  );
+  if (!okOps || !isPosInt(l.maxLength)) return;
+
+  const spec = listSpec(l as ListFairLevel);
+  const first = spec.missions[0];
+  if (first?.type === 'edit' && sameList(spec.initial, first.target)) err('A lista inicial já cumpre a primeira missão.');
+  runAllMissions(spec, l.solution as ListOp[][]).done.forEach((ok, i) => {
+    if (!ok) err(`A solution não cumpre a missão ${i + 1}.`);
+  });
 }

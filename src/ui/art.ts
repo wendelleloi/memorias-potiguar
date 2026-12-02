@@ -87,10 +87,25 @@ const SALINO = `
 
 export const salinoIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${SALINO}</svg>`;
 
+const LINHA = `
+  <circle cx="32" cy="32" r="32" fill="#F3C7D3"/>
+  <path d="M12 64 C12 50 22 46 32 46 C42 46 52 50 52 64Z" fill="#6A4FB3"/>
+  <path d="M22 52 L26 56 L30 52 L34 56 L38 52 L42 56" fill="none" stroke="#FFC93C" stroke-width="2"/>
+  <path d="M18 34 C16 14 48 14 46 34 C46 26 40 20 32 20 C24 20 18 26 18 34Z" fill="#5A3A2A"/>
+  <circle cx="32" cy="33" r="13" fill="#B97A53"/>
+  <circle cx="27" cy="32" r="1.8" fill="#2B2E32"/><circle cx="37" cy="32" r="1.8" fill="#2B2E32"/>
+  <path d="M27 38 Q32 42 37 38" fill="none" stroke="#7A3F1E" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="15" r="6" fill="#5A3A2A"/>
+  <path d="M44 18 L52 10" stroke="#9AA6AE" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 10 C58 16 52 24 46 22" fill="none" stroke="#C93D1B" stroke-width="1.6"/>`;
+
+export const linhaIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${LINHA}</svg>`;
+
 /** Rosto de quem fala na tela de história (campo `story.dialogue.avatar`). */
-export const AVATARS: Record<'caju' | 'salino', () => string> = {
+export const AVATARS: Record<'caju' | 'salino' | 'linha', () => string> = {
   caju: bubbleIcon,
   salino: salinoIcon,
+  linha: linhaIcon,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();
@@ -107,7 +122,7 @@ export const BLOCK_ICON: Record<Op, string> = {
     '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.6 10 H18 M14.5 10 V13.5 M18 10 V12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
 };
 
-/** �cones dos blocos do motor loop-track (usam currentColor). */
+/** Ícones dos blocos do motor loop-track (usam currentColor). */
 export const TRACK_ICON: Record<TrackBlockKind, string> = {
   forward:
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10 L10 3 V7 H2 V13 H10 V17Z" fill="currentColor"/></svg>',
@@ -118,3 +133,64 @@ export const TRACK_ICON: Record<TrackBlockKind, string> = {
   ifSalt:
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 L18 17 H2Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="10" cy="13.2" r="1.4" fill="currentColor"/><path d="M10 7.6 V10.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
 };
+
+/**
+ * Padrões de bordado da memória (Fase 4). Desenhos originais e simples, feitos para mostrar repetição e simetria.
+ * Chave = `pattern` no level.json. Cada par tem um desenho diferente, que não depende de cor.
+ */
+const tile = (body: string): string =>
+  `<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" rx="10" fill="#FFF8EC"/>${body}</svg>`;
+export const BORDADO_ART: Record<string, () => string> = {
+  flor: () =>
+    tile(
+      `<g fill="#C93D1B" stroke="#7A2411" stroke-width="1.5">${[0, 60, 120, 180, 240, 300]
+        .map((a) => `<ellipse cx="40" cy="24" rx="7" ry="13" transform="rotate(${a} 40 40)"/>`)
+        .join('')}</g><circle cx="40" cy="40" r="7" fill="#FFC93C" stroke="#7A2411" stroke-width="1.5"/>`,
+    ),
+  losango: () =>
+    tile(
+      `<g fill="none" stroke="#6A4FB3" stroke-width="4">${[16, 40, 64]
+        .map((x) => `<path d="M${x} 22 L${x + 12} 40 L${x} 58 L${x - 12} 40Z"/>`)
+        .join('')}</g>`,
+    ),
+  zigue: () =>
+    tile(
+      `<g fill="none" stroke="#0B7A8A" stroke-width="4" stroke-linejoin="round">${[28, 44, 60]
+        .map((y) => `<path d="M8 ${y} L20 ${y - 10} L32 ${y} L44 ${y - 10} L56 ${y} L68 ${y - 10}"/>`)
+        .join('')}</g>`,
+    ),
+  cruz: () =>
+    tile(
+      `<g stroke="#17794A" stroke-width="4" stroke-linecap="round">${[20, 40, 60]
+        .flatMap((x) => [20, 40, 60].map((y) => `<path d="M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}"/>`))
+        .join('')}</g>`,
+    ),
+  folha: () =>
+    tile(
+      `<path d="M40 10 V70" stroke="#17794A" stroke-width="3"/><g fill="#7BC47F" stroke="#17794A" stroke-width="1.5">${[22, 40, 58]
+        .map(
+          (y) =>
+            `<path d="M40 ${y} C28 ${y - 12} 16 ${y - 2} 14 ${y + 4} C24 ${y + 6} 34 ${y + 4} 40 ${y}Z"/><path d="M40 ${y} C52 ${y - 12} 64 ${y - 2} 66 ${y + 4} C56 ${y + 6} 46 ${y + 4} 40 ${y}Z"/>`,
+        )
+        .join('')}</g>`,
+    ),
+  estrela: () =>
+    tile(
+      `<path d="M40 12 L47 32 L68 32 L51 45 L57 66 L40 53 L23 66 L29 45 L12 32 L33 32Z" fill="#FFC93C" stroke="#B58500" stroke-width="2.5" stroke-linejoin="round"/>`,
+    ),
+};
+
+const seridoFeira = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração de uma barraca de feira no sertão do Seridó, com bordado, rede e queijo">
+    <rect width="320" height="200" fill="#F8D27C"/><circle cx="262" cy="40" r="20" fill="#E8542B"/>
+    <path d="M0 150 Q60 120 120 140 T240 130 T320 138 V200 H0Z" fill="#C97A3D"/>
+    <path d="M250 150 V104 M250 104 l-8 -16 M250 112 l10 -14 M250 122 l-10 -10" stroke="#3B7A3A" stroke-width="5" stroke-linecap="round"/>
+    <rect x="40" y="96" width="180" height="70" fill="#F5EFE0" stroke="#7A2411" stroke-width="3"/>
+    <path d="M30 96 L230 96 L218 70 L42 70Z" fill="#C93D1B" stroke="#7A2411" stroke-width="3"/>
+    <path d="M52 70 l6 26 M80 70 l4 26 M108 70 l2 26 M136 70 v26 M164 70 l-2 26 M192 70 l-4 26" stroke="#fff" stroke-width="5" opacity=".7"/>
+    <rect x="56" y="108" width="40" height="40" rx="4" fill="#fff" stroke="#6A4FB3" stroke-width="2"/>
+    <g fill="#C93D1B">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="76" cy="120" rx="3" ry="7" transform="rotate(${a} 76 128)"/>`).join('')}</g>
+    <path d="M110 112 Q135 150 160 112" fill="none" stroke="#0B7A8A" stroke-width="5"/>
+    <rect x="176" y="126" width="30" height="22" rx="6" fill="#FFE9A8" stroke="#B58500" stroke-width="2"/>
+    <path d="M40 166 H220" stroke="#7A2411" stroke-width="4"/></svg>`;
+
+ALBUM_ART['serido-feira'] = seridoFeira;
