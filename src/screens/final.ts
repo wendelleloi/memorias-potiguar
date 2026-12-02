@@ -13,6 +13,7 @@ interface FinalContext {
   engine: PuzzleEngine;
   voice: Voice;
   onAgain(): void;
+  onMap(): void;
   /** null quando não há próxima fase. */
   onNext: (() => void) | null;
 }
@@ -66,6 +67,7 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
         </details>
         <div class="row">
           <button class="btn alt" id="again" type="button">Jogar de novo</button>
+          <button class="btn alt" id="toMap" type="button">Ver no mapa</button>
           ${
             ctx.onNext
               ? '<button class="btn go" id="next" type="button">Próxima fase</button>'
@@ -88,5 +90,6 @@ export function renderFinal(host: HTMLElement, ctx: FinalContext): void {
     };
   }
   $('#again', host).onclick = ctx.onAgain;
+  $('#toMap', host).onclick = ctx.onMap;
   if (ctx.onNext) $('#next', host).onclick = ctx.onNext;
 }

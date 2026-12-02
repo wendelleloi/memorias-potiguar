@@ -635,22 +635,240 @@ details dd {
 /* Menu inicial */
 .menu {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
   align-items: center;
+  padding: clamp(20px, 4vw, 48px);
+  background: radial-gradient(circle at 78% 40%, #fff6d6 0, transparent 42%), var(--surface);
 }
 .menu .txt {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   max-width: 62ch;
 }
+.menu .kicker {
+  margin: 0;
+  font: 600 1rem var(--font-display);
+  color: var(--sea);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .menu h2 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.4rem, 6vw, 4rem);
   line-height: 1.05;
 }
-.menu .btn {
-  min-height: 52px;
-  font-size: 1.1rem;
+.menu .lead {
+  font-size: 1.25rem;
+  max-width: 520px;
+  margin: 4px 0 12px;
+}
+.menu .acts {
+  display: grid;
+  gap: 14px;
+  max-width: 360px;
+}
+.menu .acts .btn {
+  justify-content: center;
+  min-height: 64px;
+  font-size: 1.4rem;
+}
+.menu .acts .btn.sm {
+  min-height: 48px;
+  font-size: 1.05rem;
+  justify-self: start;
+}
+.menu .hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.menu .hero svg {
+  max-width: 300px;
+  width: 100%;
+}
+.say-bubble {
+  position: relative;
+  margin: 0 0 12px;
+  max-width: 380px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  font-size: 1.15rem;
+}
+.say-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 20px;
+  height: 20px;
+  background: var(--surface);
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+.btn.sm {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 1rem;
+}
+
+/* Mapa do RN */
+.rnmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  grid-template-areas: 'head head' 'draw side';
+  gap: 20px 28px;
+  align-items: start;
+}
+.rnmap .head {
+  grid-area: head;
+  display: grid;
+  gap: 4px;
+}
+.rnmap .head p {
+  margin: 0;
+}
+.rnmap .draw {
+  grid-area: draw;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.rnmap svg {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.rnmap .sea {
+  fill: #8fd3dc;
+}
+.rnmap .land {
+  fill: #f2e6c4;
+  stroke: #8a5a33;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.pin circle {
+  fill: var(--sea);
+  stroke: #fff;
+  stroke-width: 4;
+}
+.pin.done circle {
+  fill: var(--ok);
+}
+.pin.locked circle {
+  fill: #9aa6ae;
+  stroke-dasharray: 5 4;
+}
+.pin:not(.locked) {
+  cursor: pointer;
+}
+.pin .n {
+  font: 700 18px var(--font-display);
+  fill: #fff;
+  text-anchor: middle;
+}
+.pin .lbl {
+  font: 600 18px var(--font-display);
+  text-anchor: middle;
+  fill: #10303a;
+  paint-order: stroke;
+  stroke: #f2e6c4;
+  stroke-width: 5px;
+}
+.rnmap .side {
+  grid-area: side;
+  display: grid;
+  gap: 12px;
+}
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.stop {
+  display: grid;
+  gap: 2px;
+}
+.stop .btn {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+.stop .btn b,
+.stop .btn small {
+  display: block;
+}
+.stop .btn small {
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.stop .ic {
+  font-size: 1.3rem;
+  width: 1.6em;
+  text-align: center;
+}
+.stop .state {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  padding-left: 4px;
+}
+.stop.done .state {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+/* Minhas habilidades */
+.skills-page {
+  display: grid;
+  gap: 12px;
+}
+.skills-page > p {
+  margin: 0;
+}
+.skills-page .summary {
+  font: 600 1.2rem var(--font-display);
+}
+.skill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.skill {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.skill.won {
+  border-color: var(--ok);
+}
+.skill.todo {
+  border-style: dashed;
+}
+.skill .ic {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.skill p,
+.skill h3 {
+  margin: 0;
+}
+.skill .state {
+  font-size: 0.95rem;
+}
+.skill.won .state {
+  color: var(--ok);
 }
 
 /* Créditos das fotos */
@@ -702,8 +920,12 @@ details dd {
   .credit {
     grid-template-columns: minmax(0, 1fr);
   }
-  .menu svg {
-    max-width: 240px;
+  .menu .hero svg {
+    max-width: 220px;
+  }
+  .rnmap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'draw' 'side';
   }
 }
 #leave:empty {

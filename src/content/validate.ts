@@ -5,6 +5,7 @@ import {
   countBlocks,
   evaluateLocks,
   hasCondition,
+  insideRnBounds,
   initialSwitchState,
   parseGrid,
   parseTrack,
@@ -139,6 +140,11 @@ export function validateLevel(raw: unknown): string[] {
   // Reflexão, álbum, avaliação
   if (!isObj(l.reflection) || !isStr(l.reflection.question) || !isStr(l.reflection.prompt)) err('reflection precisa de question e prompt.');
   if (!isObj(l.album) || !isStr(l.album.title) || !isStr(l.album.text) || !isStr(l.album.art)) err('album precisa de title, text e art.');
+  if (!isObj(l.map) || typeof l.map.lat !== 'number' || typeof l.map.lon !== 'number') {
+    err('map precisa de lat e lon (números, em graus) da cidade da fase.');
+  } else if (!insideRnBounds(l.map.lat, l.map.lon)) {
+    err(`map (${l.map.lat}, ${l.map.lon}) fica fora do Rio Grande do Norte.`);
+  }
   if (l.photo !== undefined) validatePhoto(l.photo, err);
   if (!isObj(l.assessment) || !Array.isArray(l.assessment.rubric) || l.assessment.rubric.length !== 3) err('assessment.rubric deve ter 3 níveis.');
   if (!isObj(l.assessment) || !Array.isArray(l.assessment.discussion) || l.assessment.discussion.length < 1) err('assessment.discussion precisa de ao menos 1 pergunta.');

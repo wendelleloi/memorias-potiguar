@@ -26,9 +26,17 @@ Duas ideias organizam tudo:
 
 ## Fluxo de uma fase
 
-O jogo abre no **menu** (`screens/menu.ts`), com "Jogar" e "Créditos das fotos". A tela de créditos
-(`screens/credits.ts`) é montada por `content/credits.ts` a partir do campo `photo` das fases. O botão "Menu" do
-topo volta ao menu; no meio do puzzle ou do minijogo, a própria página pede confirmação antes.
+O jogo abre no **menu** (`screens/menu.ts`, desenho em `design/menu-creditos-caju-robo.html`), com "Jogar",
+"Minhas habilidades" e "Créditos das fotos". "Jogar" abre o **mapa do RN** (`screens/map.ts`): cada fase é uma cidade,
+posta pelo campo `map` do `level.json`. A Fase 1 começa aberta e cada fase concluída abre a seguinte.
+"Minhas habilidades" (`screens/skills.ts`) lista as habilidades de todas as fases, conquistadas ou não, sem nota.
+
+O progresso é só a lista de fases concluídas (chegaram à reflexão). A lógica fica em `core/progress/` (pura, com
+testes) e o `localStorage` em `ui/storage.ts`. Nada sobre o aluno é guardado. "Apagar meu progresso", no mapa,
+pede confirmação na própria página.
+
+A tela de créditos (`screens/credits.ts`) é montada por `content/credits.ts` a partir do campo `photo` das fases. O
+botão "Menu" do topo volta ao menu; no meio do puzzle ou do minijogo, a própria página pede confirmação antes.
 
 `história → puzzle (motor) → minijogo → reflexão e resultado`. O `app.ts` troca as telas e guarda só o essencial:
 fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HTML) e um `EngineContext`

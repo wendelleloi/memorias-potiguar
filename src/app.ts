@@ -6,9 +6,13 @@ import { MINIGAME_STEP_TITLE, STEP_TITLES, menuText } from './i18n/pt-BR';
 import { mountMinigame } from './minigames';
 import { renderCredits } from './screens/credits';
 import { renderFinal } from './screens/final';
+import { renderMap } from './screens/map';
 import { renderMenu } from './screens/menu';
+import { renderSkills } from './screens/skills';
 import { renderStory } from './screens/story';
 import { $, esc } from './ui/dom';
+import { clearProgress, loadProgress, saveProgress } from './ui/storage';
+import { levelStatuses, markDone, skillEntries } from './core';
 
 type Screen = 'story' | 'puzzle' | 'timeline' | 'final';
 const SCREENS: Screen[] = ['story', 'puzzle', 'timeline', 'final'];
@@ -16,8 +20,8 @@ const SCREENS: Screen[] = ['story', 'puzzle', 'timeline', 'final'];
 const CONFIRM_LEAVE: Screen[] = ['puzzle', 'timeline'];
 
 /**
- * Casca do jogo: cabeçalho, menu, créditos e a troca de telas de uma fase.
- * Fluxo de cada fase: história → puzzle (motor) → minijogo → reflexão. O jogo abre no menu.
+ * Casca do jogo: cabeçalho, menu, mapa, habilidades, créditos e a troca de telas de uma fase.
+ * Fluxo de cada fase: história → puzzle (motor) → minijogo → reflexão. O jogo abre no menu; Jogar abre o mapa do RN.
  */
 export function startApp(root: HTMLElement, levels: Level[]): void {
   const voice = new Voice();
@@ -25,6 +29,8 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
   let result: PuzzleResult | null = null;
   /** Etapa atual da fase, ou null no menu e nos créditos. */
   let current: Screen | null = null;
+  /** Fases concluídas, guardadas só neste navegador. */
+  let progress = loadProgress();
 
   root.innerHTML = `
     <div class="wrap">
@@ -74,11 +80,8 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
     menuButton.hidden = true;
     renderMenu(screen, {
       voice,
-      onPlay: () => {
-        levelIndex = 0;
-        result = null;
-        showStory();
-      },
+      onPlay: showMap,
+      onSkills: showSkills,
       onCredits: showCredits,
       // `import.meta.env.DEV` é false no `npm run build`: o atalho não vai para a versão publicada.
       dev: import.meta.env.DEV
@@ -92,6 +95,41 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
           }
         : undefined,
     });
+    focusHeading();
+  }
+
+  /** Telas fora de uma fase: sem etapas no topo, com o botão Menu. */
+  function outside(): void {
+    current = null;
+    clear();
+    stepsNav.hidden = true;
+    menuButton.hidden = false;
+  }
+
+  function showMap(): void {
+    outside();
+    renderMap(screen, levels, {
+      voice,
+      statuses: levelStatuses(levels, progress),
+      onPick: (i) => {
+        levelIndex = i;
+        result = null;
+        showStory();
+      },
+      onSkills: showSkills,
+      onBack: showMenu,
+      onReset: () => {
+        clearProgress();
+        progress = loadProgress();
+        showMap();
+      },
+    });
+    focusHeading();
+  }
+
+  function showSkills(): void {
+    outside();
+    renderSkills(screen, skillEntries(levels, progress), { onMap: showMap, onBack: showMenu });
     focusHeading();
   }
 
@@ -169,6 +207,9 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
   function showFinal(): void {
     if (!result) return showStory();
     enter('final');
+    // Chegar à reflexão conclui a fase: o mapa abre a próxima e a habilidade conta como conquistada.
+    progress = markDone(progress, level().id);
+    saveProgress(progress);
     const hasNext = levelIndex + 1 < levels.length;
     renderFinal(screen, {
       level: level(),
@@ -176,6 +217,7 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
       engine: getEngine(level().engine),
       voice,
       onAgain: showStory,
+      onMap: showMap,
       onNext: hasNext
         ? () => {
             levelIndex++;

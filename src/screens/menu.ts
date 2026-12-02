@@ -9,26 +9,32 @@ export interface DevLevelPicker {
   onPick(index: number): void;
 }
 
-/** Tela de entrada do jogo: Jogar e Créditos das fotos. */
+/** Tela de entrada do jogo (desenho em design/menu-creditos-caju-robo.html): Jogar, habilidades e créditos. */
 export function renderMenu(
   host: HTMLElement,
-  ctx: { voice: Voice; onPlay(): void; onCredits(): void; dev?: DevLevelPicker },
+  ctx: { voice: Voice; onPlay(): void; onSkills(): void; onCredits(): void; dev?: DevLevelPicker },
 ): void {
   host.innerHTML = `
     <section class="card menu" aria-labelledby="t-menu">
       <div class="txt">
+        <p class="kicker">${esc(menuText.kicker)}</p>
         <h2 id="t-menu" tabindex="-1">${esc(menuText.title)}</h2>
-        ${menuText.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
-        <div class="row">
-          <button class="btn go" id="play" type="button">${esc(menuText.play)}</button>
-          <button class="btn alt" id="credits" type="button">${esc(menuText.credits)}</button>
-          <button class="btn alt" id="listen" type="button">${esc(menuText.listen)}</button>
+        ${menuText.intro.map((p) => `<p class="lead">${esc(p)}</p>`).join('')}
+        <div class="acts">
+          <button class="btn go" id="play" type="button"><span aria-hidden="true">▶</span> ${esc(menuText.play)}</button>
+          <button class="btn alt" id="skills" type="button"><span aria-hidden="true">⭐</span> ${esc(menuText.skills)}</button>
+          <button class="btn alt" id="credits" type="button"><span aria-hidden="true">📷</span> ${esc(menuText.credits)}</button>
+          <button class="btn alt sm" id="listen" type="button"><span aria-hidden="true">🔊</span> ${esc(menuText.listen)}</button>
         </div>
         ${ctx.dev ? devPickerHtml(ctx.dev) : ''}
       </div>
-      ${heroCaju()}
+      <div class="hero">
+        <p class="say-bubble">${esc(menuText.hello)}</p>
+        ${heroCaju()}
+      </div>
     </section>`;
   $('#play', host).onclick = ctx.onPlay;
+  $('#skills', host).onclick = ctx.onSkills;
   const dev = ctx.dev;
   if (dev) {
     host.querySelectorAll<HTMLButtonElement>('[data-dev-level]').forEach((b) => {
@@ -38,7 +44,12 @@ export function renderMenu(
   $('#credits', host).onclick = ctx.onCredits;
   $('#listen', host).onclick = () =>
     ctx.voice.speak(
-      [menuText.title, ...menuText.intro, `Botões: ${menuText.play}, ${menuText.credits}.`].join(' '),
+      [
+        menuText.title,
+        ...menuText.intro,
+        menuText.hello,
+        `Botões: ${menuText.play}, ${menuText.skills}, ${menuText.credits}.`,
+      ].join(' '),
       true,
     );
 }

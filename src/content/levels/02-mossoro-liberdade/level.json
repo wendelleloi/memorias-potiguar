@@ -5,6 +5,7 @@
   "order": 2,
   "title": "Mossoró, Terra da Liberdade",
   "city": "Mossoró",
+  "map": { "lat": -5.188, "lon": -37.344 },
   "skills": [{ "code": "EF05CO03", "label": "Lógica com NÃO, E e OU", "verify": true }],
   "interdisciplinary": ["História"],
   "story": {
