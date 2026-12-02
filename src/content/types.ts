@@ -59,6 +59,22 @@ export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
   | { type: 'flipSwitch'; switchId: string };
 
+/**
+ * Foto real do lugar, com crédito. O arquivo fica em public/fotos/ e é servido pelo próprio jogo (funciona offline).
+ * Licenças aceitas: CC0, Domínio público, CC BY e CC BY-SA (veja CREDITS.md).
+ */
+export interface Photo {
+  /** Nome do arquivo em public/fotos/, ex.: "01-natal-forte.jpg". Até 1280 px de largura e cerca de 200 KB. */
+  file: string;
+  /** Texto alternativo: descreve o lugar para quem usa leitor de tela. */
+  alt: string;
+  author: string;
+  /** Ex.: "CC0", "Domínio público", "CC BY 2.0", "CC BY-SA 4.0". */
+  license: string;
+  /** Página do arquivo na fonte (ex.: Wikimedia Commons). */
+  url: string;
+}
+
 export interface LevelBase {
   schemaVersion: 1;
   /** NN-cidade-tema, igual ao nome da pasta. */
@@ -75,6 +91,8 @@ export interface LevelBase {
   minigame: Minigame;
   reflection: { question: string; prompt: string; experiment?: Experiment };
   album: { title: string; text: string; /** chave em src/ui/art.ts */ art: string };
+  /** Opcional. Aparece na história e substitui a ilustração no álbum. */
+  photo?: Photo;
   assessment: { rubric: string[]; discussion: string[] };
 }
 

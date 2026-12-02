@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { checkPhotoFile } from '../../scripts/photo-files';
 import { loadLevels } from './levels';
 import { validateLevel } from './validate';
 
@@ -15,6 +16,7 @@ describe('fases em disco', () => {
       const json: unknown = JSON.parse(readFileSync(join(dir, folder, 'level.json'), 'utf8'));
       assert.deepEqual(validateLevel(json), []);
       assert.equal((json as { id: string }).id, folder);
+      assert.deepEqual(checkPhotoFile(json), []);
     });
   }
 

@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateLevel } from '../src/content/validate';
+import { checkPhotoFile } from './photo-files';
 
 const dir = fileURLToPath(new URL('../src/content/levels', import.meta.url));
 const folders = readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory());
@@ -14,7 +15,8 @@ let failed = 0;
 for (const folder of folders) {
   let problems: string[];
   try {
-    problems = validateLevel(JSON.parse(readFileSync(join(dir, folder, 'level.json'), 'utf8')));
+    const json: unknown = JSON.parse(readFileSync(join(dir, folder, 'level.json'), 'utf8'));
+    problems = [...validateLevel(json), ...checkPhotoFile(json)];
   } catch (e) {
     problems = [`Não foi possível ler o JSON: ${(e as Error).message}`];
   }

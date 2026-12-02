@@ -94,4 +94,42 @@ describe('validateLevel', () => {
     });
     assert.ok(has(validateLevel(l), 'verdadeira e uma falsa'));
   });
+
+  describe('photo', () => {
+    it('aceita fase sem foto', () => {
+      const l = clone();
+      delete l.photo;
+      assert.deepEqual(validateLevel(l), []);
+    });
+
+    for (const field of ['author', 'url', 'alt', 'file', 'license']) {
+      it(`exige photo.${field}`, () => {
+        const l = clone();
+        delete l.photo[field];
+        assert.ok(has(validateLevel(l), `photo.${field}`));
+      });
+    }
+
+    for (const license of ['CC BY-NC 4.0', 'CC BY-ND 2.0', 'CC BY-NC-SA 4.0', 'uso livre']) {
+      it(`recusa licença "${license}"`, () => {
+        const l = clone();
+        l.photo.license = license;
+        assert.ok(has(validateLevel(l), 'não é aceita'));
+      });
+    }
+
+    for (const license of ['CC0', 'Domínio público', 'CC BY 2.0', 'CC BY-SA 4.0']) {
+      it(`aceita licença "${license}"`, () => {
+        const l = clone();
+        l.photo.license = license;
+        assert.deepEqual(validateLevel(l), []);
+      });
+    }
+
+    it('recusa link sem https', () => {
+      const l = clone();
+      l.photo.url = 'commons.wikimedia.org/wiki/File:x.jpg';
+      assert.ok(has(validateLevel(l), 'photo.url'));
+    });
+  });
 });

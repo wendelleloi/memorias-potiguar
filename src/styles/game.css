@@ -26,6 +26,50 @@
   gap: 10px;
 }
 
+/* Foto real do lugar, com crédito (história e álbum) */
+.photo {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.photo figcaption {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.photo figcaption a {
+  color: inherit;
+  text-decoration: underline;
+}
+.story .photo img {
+  aspect-ratio: 16 / 9;
+}
+.album .photo {
+  margin: 0;
+}
+.album .photo img {
+  border-radius: 0;
+}
+.album .photo figcaption {
+  padding: 0 16px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Puzzle: motor program-grid */
 .play {
   display: grid;

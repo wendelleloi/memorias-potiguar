@@ -23,8 +23,30 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | `reflection` | objeto | `question`, `prompt` e `experiment` opcional. |
 | `album` | objeto | `title`, `text` (2 a 4 frases) e `art` (chave em `src/ui/art.ts`). |
 | `assessment` | objeto | `rubric` com 3 níveis e `discussion` com ao menos 1 pergunta. |
+| `photo` | objeto, opcional | Foto real do lugar. Veja abaixo. |
 
 Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
+
+## Foto do lugar (`photo`, opcional)
+
+```json
+{
+  "file": "01-natal-forte.jpg",
+  "alt": "Forte dos Reis Magos, em Natal: muralhas brancas de pedra cercadas pelo mar.",
+  "author": "Alexanderps",
+  "license": "Domínio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Forte_dos_Reis_Magos_(Natal).JPG"
+}
+```
+
+- A foto aparece na história, junto ao texto do lugar, e substitui a ilustração no cartão do álbum.
+  Sem `photo`, a história não muda e o álbum mostra a ilustração de `album.art`.
+- `file`: `.jpg` ou `.webp` em `public/fotos/`, com até 1280 px de largura e até 250 KB (cerca de 200 KB).
+  O jogo serve o arquivo, então ele abre offline.
+- `alt` descreve o lugar para leitor de tela. `author`, `license` e `url` (link `https` da página do arquivo)
+  aparecem como crédito embaixo da foto.
+- `license` aceita `CC0`, `Domínio público`, `CC BY x.x` ou `CC BY-SA x.x`. CC BY-NC e CC BY-ND são recusadas.
+- Toda foto ganha uma linha no `CREDITS.md` no mesmo PR.
 
 ## Minijogo `timeline`
 
