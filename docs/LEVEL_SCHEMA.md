@@ -10,14 +10,14 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (`program-grid`, `logic-locks`, `loop-track` ou `list-fair`). |
+| `engine` | texto | Motor implementado (`program-grid`, `logic-locks`, `loop-track`, `list-fair` ou `route-graph`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `map` | objeto | `{ "lat": -5.795, "lon": -35.209 }`: sede do município, em graus (aproximado). Põe a fase no mapa do RN; o validador recusa pontos fora do estado. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
 | `interdisciplinary` | lista | Ex.: `["História"]`. |
 | `story.intro` | lista de textos | Parágrafos curtos. |
-| `story.dialogue` | objeto (opcional) | Fala de um personagem: `{ who, avatar, text }`. `avatar` é `caju` ou `salino`. Mesma regra de 25 palavras por frase. |
+| `story.dialogue` | objeto (opcional) | Fala de um personagem: `{ who, avatar, text }`. `avatar` é `caju`, `salino`, `linha` ou `brisa`. Mesma regra de 25 palavras por frase. |
 | `story.place` | texto | História local, 30 a 60 s de leitura. |
 | `goal` | texto | Objetivo do puzzle em uma frase. |
 | `hints` | 3 itens | `level` 1 `concept`, 2 `visual`, 3 `solution`. A dica 1 nunca entrega a resposta. |
@@ -111,6 +111,51 @@ O aluno divide `total` por `groupSize` olhando o desenho (uma linha por grupo) e
 - De 3 a 8 pares, cada um com um `pattern` diferente. `pattern` é a chave do desenho em `BORDADO_ART`
   (`src/ui/art.ts`); um teste confere que o desenho existe.
 - `explanation` aparece ao formar o par. Sem tempo e sem contagem de erros.
+
+## Minijogo `graph-count`
+
+```json
+{
+  "type": "graph-count",
+  "instruction": "Conte os pontos e as ligações deste grafo.",
+  "source": "Fonte aberta dos lugares (obrigatória)",
+  "graph": {
+    "vertices": [{ "id": "centro", "label": "Praia do Centro", "x": 170, "y": 150 }],
+    "edges": [{ "a": "centro", "b": "amor" }]
+  },
+  "unplugged": "Atividade para fazer no caderno (aparece também na versão impressa)."
+}
+```
+
+- O aluno responde quantos vértices e quantas arestas há e qual vértice tem mais ligações.
+- Até 8 vértices e ao menos 3 arestas. Um único vértice pode ter o maior número de ligações.
+- `x` vai de 20 a 380 e `y` de 20 a 280 (o desenho tem 400 x 300). Na metade esquerda o nome fica à esquerda do
+  ponto; na direita, à direita. O botão "Imprimir atividade" imprime só o grafo, as perguntas e a atividade.
+
+## Motor `route-graph`
+
+Cidades são vértices e estradas são arestas com distância. O aluno anda de cidade em cidade (botões "Ir para" ou
+clique no desenho) até a chegada. Se a rota não for a mais curta, recebe aviso e pode voltar. Ao achar a mais curta,
+responde quantas estradas (arestas) usou.
+
+```json
+{
+  "graph": {
+    "vertices": [{ "id": "par", "label": "Parnamirim", "x": 150, "y": 30 }],
+    "edges": [{ "a": "par", "b": "nis", "km": 25 }]
+  },
+  "from": "par",
+  "to": "pip",
+  "solution": ["par", "nis", "tib", "pip"],
+  "solutionNotes": ["Frases da solução comentada."],
+  "reflection": { "experiment": { "type": "closeRoad", "a": "nis", "b": "tib" } }
+}
+```
+
+- `km` são números do jogo, não distâncias reais (a tela avisa). O grafo precisa ser conectado e sem ligação repetida.
+- `solution` **é conferida nos testes**: precisa ser a rota mais curta, e ela precisa ser a única (sem empate).
+- A menor rota precisa usar ao menos 2 estradas. A dica 2 mostra a menor distância até cada cidade.
+- O experimento `closeRoad` fecha uma estrada e mostra a nova menor rota (e quantas rotas empatam).
 
 ## Motor `list-fair`
 

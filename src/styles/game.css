@@ -1427,3 +1427,213 @@ details dd {
   list-style: none;
   margin-left: -22px;
 }
+
+/* Grafos (motor route-graph e minijogo graph-count) */
+.graph {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.g-edge {
+  stroke: var(--stone);
+  stroke-width: 3;
+}
+.g-edge.on {
+  stroke: var(--caju);
+  stroke-width: 7;
+  stroke-dasharray: 12 6;
+  stroke-linecap: round;
+}
+.g-edge.closed {
+  stroke-dasharray: 2 8;
+  opacity: 0.5;
+}
+.g-x {
+  stroke: var(--bad);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.g-km rect {
+  fill: var(--surface);
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.g-km.on rect {
+  stroke: var(--caju);
+  stroke-width: 3;
+}
+.g-km text,
+.g-n {
+  text-anchor: middle;
+}
+.g-km text,
+.g-n,
+.g-l,
+.g-tag,
+.g-note {
+  font-family: var(--font-display);
+  fill: var(--ink);
+}
+.g-km text {
+  font-size: 16px;
+  font-weight: 700;
+}
+.g-v circle {
+  fill: var(--surface);
+  stroke: var(--sea);
+  stroke-width: 3;
+}
+.g-v.on circle {
+  fill: var(--sun);
+  stroke: var(--ink);
+}
+.g-v.cur circle {
+  stroke-width: 5;
+}
+.g-v.can {
+  cursor: pointer;
+}
+.g-v.can circle {
+  stroke-dasharray: 4 3;
+}
+.g-v.can:hover circle {
+  fill: var(--tank-a);
+}
+.g-n {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #10303a;
+}
+.g-l {
+  font-size: 17px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 4px;
+}
+.g-tag {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--caju);
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 4px;
+}
+.g-note {
+  font-size: 15px;
+  fill: var(--ok);
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 4px;
+}
+.rg-title {
+  margin: 0 0 8px;
+}
+.rg-note {
+  margin: 6px 0;
+  font-size: 0.95rem;
+}
+.rg-roads {
+  margin: 0 0 12px;
+}
+.rg-roads ul {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+.rg-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rg-go .btn small {
+  font-weight: 400;
+  font-size: 0.95em;
+  color: inherit;
+  opacity: 0.9;
+}
+.rg-log {
+  margin: 4px 0 0;
+  padding-left: 22px;
+}
+.rg-answers .btn {
+  min-width: 52px;
+}
+.gc-board {
+  margin: 12px 0;
+}
+.gc-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.gc-q > p {
+  margin: 0;
+  width: 100%;
+}
+.gc-q select {
+  min-height: 44px;
+  font: inherit;
+  padding: 4px 8px;
+  margin-left: 6px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.gc-q .status {
+  width: 100%;
+  margin: 0;
+}
+.gc-q .status:empty {
+  display: none;
+}
+.status.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+.btn[aria-pressed='true'] {
+  outline: 3px solid var(--ok);
+}
+
+/* Impressão: só a atividade (grafo e perguntas), sem menus nem botões. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .gc,
+  .gc * {
+    visibility: visible;
+  }
+  .gc {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .gc button,
+  .gc .status,
+  .gc details {
+    display: none !important;
+  }
+  .gc-unplugged[hidden] {
+    display: block !important;
+  }
+  .gc select {
+    border: 0;
+    appearance: none;
+    color: transparent;
+    border-bottom: 2px solid #000;
+    width: 3em;
+  }
+}

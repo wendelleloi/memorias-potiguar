@@ -3,6 +3,12 @@ import {
   OPS,
   TRACK_BLOCKS,
   countBlocks,
+  countShortest,
+  degree,
+  isConnected,
+  routeInfo,
+  shortestPath,
+  withoutEdge,
   evaluateLocks,
   hasCondition,
   insideRnBounds,
@@ -19,12 +25,12 @@ import {
   type Op,
   type TrackCmd,
 } from '../core';
-import { gridSpec, listSpec, logicLocksSpec, trackSpec } from './spec';
-import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel } from './types';
+import { graphSpec, gridSpec, listSpec, logicLocksSpec, trackSpec } from './spec';
+import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
-const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair'];
-const AVATARS = ['caju', 'salino', 'linha'];
+const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair', 'route-graph'];
+const AVATARS = ['caju', 'salino', 'linha', 'brisa'];
 /** Limites do minijogo math: o desenho em grupos precisa caber na tela. */
 const MATH_MAX_TOTAL = 60;
 const MATH_MAX_GROUPS = 10;
@@ -140,6 +146,8 @@ export function validateLevel(raw: unknown): string[] {
     validateMath(mg, err);
   } else if (mg.type === 'memory') {
     validateMemory(mg, err);
+  } else if (mg.type === 'graph-count') {
+    validateGraphCount(mg, err);
   } else err(`Tipo de minijogo desconhecido: "${String(mg.type)}".`);
 
   // Reflexão, álbum, avaliação
@@ -158,6 +166,7 @@ export function validateLevel(raw: unknown): string[] {
   if (l.engine === 'logic-locks') validateLogicLocks(l, err);
   if (l.engine === 'loop-track') validateLoopTrack(l, err);
   if (l.engine === 'list-fair') validateListFair(l, err);
+  if (l.engine === 'route-graph') validateRouteGraph(l, err);
   return errs;
 }
 
@@ -555,4 +564,94 @@ function validateListFair(l: Obj, err: (m: string) => void): void {
   runAllMissions(spec, l.solution as ListOp[][]).done.forEach((ok, i) => {
     if (!ok) err(`A solution não cumpre a missão ${i + 1}.`);
   });
+}
+
+/** Tamanho do desenho dos grafos (viewBox 0 0 400 300). */
+const GRAPH_W = 400;
+const GRAPH_H = 300;
+
+/** Confere vértices e arestas de um grafo desenhado. Devolve os ids, ou null se a lista de vértices for inválida. */
+function checkGraph(g: unknown, at: string, withKm: boolean, err: (m: string) => void): Set<string> | null {
+  if (!isObj(g) || !Array.isArray(g.vertices) || !Array.isArray(g.edges)) {
+    err(`${at} precisa de vertices e edges.`);
+    return null;
+  }
+  const vs: Obj[] = g.vertices;
+  if (vs.length < 3) err(`${at}.vertices precisa de ao menos 3 vértices.`);
+  vs.forEach((v, i) => {
+    if (!isObj(v) || !isStr(v.id) || !isStr(v.label)) return err(`${at}.vertices[${i}] precisa de id e label.`);
+    const inside = (n: unknown, max: number) => typeof n === 'number' && n >= 20 && n <= max - 20;
+    if (!inside(v.x, GRAPH_W) || !inside(v.y, GRAPH_H)) {
+      err(`${at}.vertices[${i}] precisa de x entre 20 e ${GRAPH_W - 20} e y entre 20 e ${GRAPH_H - 20}.`);
+    }
+  });
+  const ids = new Set<string>(vs.map((v) => v?.id));
+  if (ids.size !== vs.length) err(`${at}.vertices tem id repetido.`);
+  const seen = new Set<string>();
+  (g.edges as Obj[]).forEach((e, i) => {
+    if (!isObj(e) || !ids.has(e.a) || !ids.has(e.b)) return err(`${at}.edges[${i}] deve ligar dois ids de vertices.`);
+    if (e.a === e.b) err(`${at}.edges[${i}] liga um vértice a ele mesmo.`);
+    if (withKm && !isPosInt(e.km)) err(`${at}.edges[${i}].km deve ser um inteiro maior que 0.`);
+    const key = [e.a, e.b].sort().join('|');
+    if (seen.has(key)) err(`${at}.edges[${i}] repete a ligação ${e.a}–${e.b}.`);
+    seen.add(key);
+  });
+  return ids;
+}
+
+function validateGraphCount(mg: Obj, err: (m: string) => void): void {
+  if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
+  if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos lugares.');
+  if (!isStr(mg.unplugged)) err('minigame.unplugged é obrigatório: descreva a atividade desplugada.');
+  else longSentences(mg.unplugged).forEach((s) => err(`Frase longa demais em minigame.unplugged: "${s.slice(0, 50)}…"`));
+  const ids = checkGraph(mg.graph, 'minigame.graph', false, err);
+  if (!ids) return;
+  const g = { vertices: [...ids], edges: mg.graph.edges as { a: string; b: string; km: number }[] };
+  if (ids.size > 8) err('minigame.graph tem vértices demais: use até 8.');
+  if (g.edges.length < 3) err('minigame.graph precisa de ao menos 3 arestas.');
+  const degrees = g.vertices.map((v) => degree(g, v));
+  const max = Math.max(...degrees);
+  if (degrees.filter((d) => d === max).length !== 1) {
+    err('minigame.graph precisa de um único vértice com mais ligações (a pergunta "quem tem mais ligações?" tem uma resposta só).');
+  }
+}
+
+function validateRouteGraph(l: Obj, err: (m: string) => void): void {
+  const ids = checkGraph(l.graph, 'graph', true, err);
+  if (!ids) return;
+  if (!ids.has(l.from)) err(`from "${String(l.from)}" não existe em graph.vertices.`);
+  if (!ids.has(l.to)) err(`to "${String(l.to)}" não existe em graph.vertices.`);
+  if (l.from === l.to) err('from e to precisam ser cidades diferentes.');
+  if (!Array.isArray(l.solutionNotes) || l.solutionNotes.length === 0 || !l.solutionNotes.every(isStr)) {
+    err('solutionNotes precisa de ao menos uma frase.');
+  } else l.solutionNotes.forEach((t: string) => longSentences(t).forEach((s) => err(`Frase longa demais em solutionNotes: "${s.slice(0, 50)}…"`)));
+  const sol: unknown[] = Array.isArray(l.solution) ? l.solution : [];
+  if (sol.length < 2 || !sol.every((v) => ids.has(v as string))) return err('solution deve ser uma lista de ids de cidades.');
+  if (errsInGraph(l)) return;
+
+  const g = graphSpec(l as RouteGraphLevel);
+  if (!isConnected(g)) err('graph precisa ser conectado: toda cidade deve ser alcançável.');
+  if (sol[0] !== l.from || sol[sol.length - 1] !== l.to) err('solution precisa começar em from e terminar em to.');
+  const info = routeInfo(g, sol as string[]);
+  if (!info.ok) return err('solution usa uma estrada que não existe em graph.edges.');
+  const best = shortestPath(g, l.from, l.to);
+  if (best && info.total !== best.total) err(`solution soma ${info.total}, mas a menor rota soma ${best.total}.`);
+  if (countShortest(g, l.from, l.to) > 1) err('Há mais de uma rota com a menor distância. Ajuste os números para haver uma só.');
+  if (best && best.path.length === 2) err('A menor rota usa uma estrada só. Deixe o desafio com ao menos 2 estradas.');
+
+  const exp = l.reflection?.experiment;
+  if (exp !== undefined) {
+    if (!isObj(exp) || exp.type !== 'closeRoad') return err('reflection.experiment deve ser { "type": "closeRoad", "a", "b" } neste motor.');
+    if (!g.edges.some((e) => (e.a === exp.a && e.b === exp.b) || (e.a === exp.b && e.b === exp.a))) {
+      return err(`reflection.experiment fecha a estrada ${String(exp.a)}–${String(exp.b)}, que não existe.`);
+    }
+    if (!shortestPath(withoutEdge(g, exp.a, exp.b), l.from, l.to)) err('reflection.experiment deixa a chegada sem caminho.');
+  }
+}
+
+/** true se o grafo tem algum problema básico já apontado (para não rodar as contas num grafo quebrado). */
+function errsInGraph(l: Obj): boolean {
+  const g = l.graph;
+  const ids = new Set<string>((g.vertices as Obj[]).map((v) => v?.id));
+  return (g.edges as Obj[]).some((e) => !isObj(e) || !ids.has(e.a) || !ids.has(e.b) || !isPosInt(e.km)) || !ids.has(l.from) || !ids.has(l.to);
 }

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "05-litoral-sul-rotas",
+  "engine": "route-graph",
+  "order": 5,
+  "title": "Litoral Sul e as rotas do vento",
+  "city": "Parnamirim e Tibau do Sul",
+  "map": { "lat": -6.187, "lon": -35.093 },
+  "skills": [{ "code": "EF05CO02", "label": "Grafos: vértices, arestas e caminhos", "verify": true }],
+  "interdisciplinary": ["Geografia", "Matemática"],
+  "story": {
+    "intro": [
+      "Com quatro pedaços do Mapa-Memória salvos, Tica e Caju desceram do sertão até Parnamirim, perto de Natal.",
+      "Lá, a Capitã Brisa, uma aviadora, contou que o vento levou o quinto fragmento até a praia de Pipa.",
+      "Para chegar rápido, é preciso escolher a rota mais curta entre as cidades. Cada cidade é um ponto, e cada estrada é uma ligação."
+    ],
+    "dialogue": {
+      "who": "Capitã Brisa",
+      "avatar": "brisa",
+      "text": "Antes de voar, todo piloto planeja a rota. Vamos ver o mapa como um grafo?"
+    },
+    "place": "Parnamirim fica ao lado de Natal. Na Segunda Guerra Mundial, a base aérea da cidade ficou conhecida como Trampolim da Vitória. Lá também fica a Barreira do Inferno, de onde se lançam foguetes desde 1965. Pipa é uma praia de Tibau do Sul, famosa pelas falésias e pelos golfinhos."
+  },
+  "goal": "Leve o fragmento de Parnamirim até Pipa pela rota mais curta. Depois, conte quantas estradas você usou.",
+  "graph": {
+    "vertices": [
+      { "id": "par", "label": "Parnamirim", "x": 150, "y": 30 },
+      { "id": "nis", "label": "Nísia Floresta", "x": 300, "y": 90 },
+      { "id": "sjm", "label": "São José de Mipibu", "x": 150, "y": 150 },
+      { "id": "goi", "label": "Goianinha", "x": 150, "y": 270 },
+      { "id": "tib", "label": "Tibau do Sul", "x": 300, "y": 200 },
+      { "id": "pip", "label": "Pipa", "x": 300, "y": 280 }
+    ],
+    "edges": [
+      { "a": "par", "b": "nis", "km": 25 },
+      { "a": "par", "b": "sjm", "km": 20 },
+      { "a": "nis", "b": "sjm", "km": 15 },
+      { "a": "sjm", "b": "goi", "km": 35 },
+      { "a": "nis", "b": "tib", "km": 45 },
+      { "a": "goi", "b": "tib", "km": 20 },
+      { "a": "tib", "b": "pip", "km": 10 },
+      { "a": "goi", "b": "pip", "km": 30 }
+    ]
+  },
+  "from": "par",
+  "to": "pip",
+  "hints": [
+    {
+      "level": 1,
+      "type": "concept",
+      "text": "Some os números das estradas de cada rota. A estrada mais curta no começo nem sempre leva à rota mais curta."
+    },
+    {
+      "level": 2,
+      "type": "visual",
+      "text": "Agora cada cidade mostra a menor distância desde Parnamirim. Siga as cidades que levam ao menor número em Pipa."
+    },
+    {
+      "level": 3,
+      "type": "solution",
+      "text": "Esta é a solução comentada. Depois, tente achar a segunda rota mais curta."
+    }
+  ],
+  "solution": ["par", "nis", "tib", "pip"],
+  "solutionNotes": [
+    "Indo por São José de Mipibu e Goianinha, a rota soma 85.",
+    "Indo por Nísia Floresta e Tibau do Sul, soma 25 + 45 + 10 = 80. Essa é a mais curta."
+  ],
+  "minigame": {
+    "type": "graph-count",
+    "instruction": "Em Pipa, alguns lugares são ligados por trilhas. Conte os pontos e as ligações deste grafo. Não tem pressa.",
+    "source": "Wikipédia: artigos Praia da Pipa e Tibau do Sul. As trilhas do desenho são do jogo.",
+    "graph": {
+      "vertices": [
+        { "id": "lagoa", "label": "Lagoa Guaraíras", "x": 130, "y": 40 },
+        { "id": "madeiro", "label": "Praia do Madeiro", "x": 290, "y": 40 },
+        { "id": "golfinhos", "label": "Baía dos Golfinhos", "x": 300, "y": 150 },
+        { "id": "centro", "label": "Praia do Centro", "x": 170, "y": 150 },
+        { "id": "chapadao", "label": "Chapadão", "x": 130, "y": 260 },
+        { "id": "amor", "label": "Praia do Amor", "x": 290, "y": 260 }
+      ],
+      "edges": [
+        { "a": "centro", "b": "amor" },
+        { "a": "centro", "b": "golfinhos" },
+        { "a": "centro", "b": "chapadao" },
+        { "a": "amor", "b": "chapadao" },
+        { "a": "golfinhos", "b": "madeiro" },
+        { "a": "centro", "b": "lagoa" },
+        { "a": "madeiro", "b": "lagoa" }
+      ]
+    },
+    "unplugged": "No caderno, desenhe a sua casa, a escola e mais três lugares do bairro como pontos. Ligue os lugares que têm caminho entre si. Depois, conte os vértices e as arestas."
+  },
+  "reflection": {
+    "question": "Por que a estrada mais curta no começo nem sempre leva à rota mais curta?",
+    "prompt": "Explique para um colega como você compararia duas rotas para ir de casa até a escola.",
+    "experiment": { "type": "closeRoad", "a": "nis", "b": "tib" }
+  },
+  "album": {
+    "title": "Litoral Sul: falésias e rotas",
+    "art": "litoral-sul",
+    "text": "Em Parnamirim, aviões e foguetes contam a história do céu potiguar. Em Pipa, as falésias coloridas encontram o mar, onde vivem golfinhos."
+  },
+  "assessment": {
+    "rubric": [
+      "Reconhece: aponta vértices (cidades) e arestas (estradas) no grafo.",
+      "Aplica com ajuda: soma as estradas e compara rotas usando as dicas.",
+      "Aplica sozinho: acha a rota mais curta e explica por que a primeira estrada curta pode enganar."
+    ],
+    "discussion": [
+      "Se uma estrada fechar, o que acontece com a rota? Há sempre outro caminho?",
+      "Onde vemos grafos no dia a dia? Pense no mapa do ônibus e nas amizades da turma."
+    ]
+  }
+}

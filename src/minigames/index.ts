@@ -1,4 +1,5 @@
 import type { Minigame } from '../content/types';
+import { mountGraphCount } from './graph-count';
 import { mountMath } from './math';
 import { mountMemory } from './memory';
 import { mountTimeline } from './timeline';
@@ -16,6 +17,8 @@ export function mountMinigame(host: HTMLElement, spec: Minigame, ctx: MinigameCo
       return mountMath(host, spec, ctx);
     case 'memory':
       return mountMemory(host, spec, ctx);
+    case 'graph-count':
+      return mountGraphCount(host, spec, ctx);
   }
 }
 export type { MinigameContext } from './types';

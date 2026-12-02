@@ -25,7 +25,7 @@ Marque cada item e transforme em issue. Itens da mesma fase podem ser feitos em 
 | 2 Mossoró | Lógica NÃO/E/OU | `logic-locks` (feito) | Núcleo `core/logic` (feito) |
 | 3 Macau e Guamaré | Repetição e condição | `loop-track` (feito, editor de blocos próprio, sem Blockly) | Núcleo `core/track` (feito) |
 | 4 Seridó | Listas | `list-fair` (feito, com minijogo `memory`) | Núcleo `core/list` (feito) |
-| 5 Pipa e Parnamirim | Grafos e rotas | `route-graph` (novo) | Núcleo `core/graph` (menor caminho) e mapa do RN em SVG |
+| 5 Pipa e Parnamirim | Grafos e rotas | `route-graph` (feito, com minijogo `graph-count` e atividade desplugada) | Núcleo `core/graph` (feito) |
 | 6 Farol da Memória | Decomposição | `flowchart` (novo) | Motores anteriores |
 
 Cada fase também precisa de: minijogo, cartão de álbum, revisão histórica e pedagógica, e a versão desplugada.

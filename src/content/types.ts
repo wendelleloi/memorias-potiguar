@@ -1,4 +1,4 @@
-import type { Dir, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
+import type { Dir, GraphEdge, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -6,7 +6,7 @@ import type { Dir, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState,
  * 4) implemente em src/engines e registre em src/engines/index.ts; 5) estenda src/content/validate.ts.
  * Veja docs/ARCHITECTURE.md.
  */
-export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track' | 'list-fair';
+export type EngineId = 'program-grid' | 'logic-locks' | 'loop-track' | 'list-fair' | 'route-graph';
 
 export interface SkillRef {
   /** Código da BNCC Computação. Mantenha verify: true até alguém conferir. */
@@ -90,13 +90,34 @@ export interface MemoryMinigame {
   pairs: MemoryPair[];
 }
 
-export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame | MemoryMinigame;
+/** Cidade ou lugar desenhado num grafo. `x` (0 a 400) e `y` (0 a 300) são a posição no desenho, não no mapa. */
+export interface GraphVertex {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
+/** Grafo para contar: o aluno responde quantos vértices e arestas há e qual vértice tem mais ligações. */
+export interface GraphCountMinigame {
+  type: 'graph-count';
+  instruction: string;
+  /** Fonte aberta dos lugares citados. Obrigatória. */
+  source: string;
+  graph: { vertices: GraphVertex[]; edges: { a: string; b: string }[] };
+  /** Atividade desplugada para fazer no caderno ou no pátio. Aparece também na versão para imprimir. */
+  unplugged: string;
+}
+
+export type Minigame = TimelineMinigame | TrueFalseMinigame | MathMinigame | MemoryMinigame | GraphCountMinigame;
 
 export type Experiment =
   | { type: 'moveOpToEnd'; op: Op }
   | { type: 'flipSwitch'; switchId: string }
   /** Roda o programa do aluno sem os blocos "se houver sal" (motor loop-track). */
-  | { type: 'removeCondition' };
+  | { type: 'removeCondition' }
+  /** Fecha uma estrada e mostra a nova menor rota (motor route-graph). */
+  | { type: 'closeRoad'; a: string; b: string };
 
 /**
  * Foto real do lugar, com crédito. O arquivo fica em public/fotos/ e é servido pelo próprio jogo (funciona offline).
@@ -114,11 +135,14 @@ export interface Photo {
   url: string;
 }
 
+/** Rostos disponíveis na tela de história (veja AVATARS em src/ui/art.ts). */
+export type AvatarId = 'caju' | 'salino' | 'linha' | 'brisa';
+
 /** Fala de um personagem na tela de história. */
 export interface StoryDialogue {
   who: string;
   /** Qual rosto aparece (veja AVATARS em src/ui/art.ts). */
-  avatar: 'caju' | 'salino' | 'linha';
+  avatar: AvatarId;
   text: string;
 }
 
@@ -220,4 +244,17 @@ export interface ListFairLevel extends LevelBase {
   solutionNotes: string[];
 }
 
-export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel | ListFairLevel;
+export interface RouteGraphLevel extends LevelBase {
+  engine: 'route-graph';
+  /** Cidades (vértices) e estradas (arestas). `km` são números do jogo, não distâncias reais. */
+  graph: { vertices: GraphVertex[]; edges: GraphEdge[] };
+  /** Cidade de partida e de chegada (ids de vértices). */
+  from: string;
+  to: string;
+  /** A rota mais curta, de `from` até `to`. Verificada nos testes: precisa ser a única mais curta. */
+  solution: string[];
+  /** Frases da solução comentada (dica 3). */
+  solutionNotes: string[];
+}
+
+export type Level = ProgramGridLevel | LogicLocksLevel | LoopTrackLevel | ListFairLevel | RouteGraphLevel;
