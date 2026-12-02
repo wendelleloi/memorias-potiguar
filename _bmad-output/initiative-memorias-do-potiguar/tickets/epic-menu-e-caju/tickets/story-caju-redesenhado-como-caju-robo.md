@@ -65,4 +65,4 @@ Hoje o Caju é uma oval laranja com capacete cinza e não lembra um caju. Ele ga
 ## Notes
 
 - hitl: wendell escolhe a proposta antes da troca.
-- Open question: trocar "formato de cajueiro" por "formato de caju" no texto da Fase 1 entra nesta história ou no épico das Fases 1 e 2? (wendell)
+- Decision: 2026-12-02 (wendell) — "formato de cajueiro" virou "formato de caju" (PR #6, feito antes desta história).

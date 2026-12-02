@@ -57,4 +57,4 @@ O aluno abre o jogo numa tela de boas-vindas com o Caju, escolhe começar ou ver
 
 - Decision: 2026-12-02 (wendell) — pediu as duas histórias: menu com iniciar e créditos das fotos, e melhorar o design do Caju.
 - Assumption: fica logo depois do épico das fotos na ordem de construção, antes da Fase 3, porque a Fase 3 já vai usar o Caju novo. wendell pode mudar a ordem.
-- Open question: o texto da Fase 1 diz "robozinho com formato de cajueiro"; cajueiro é a árvore e caju é o fruto. Trocar para "formato de caju"? (wendell)
+- Decision: 2026-12-02 (wendell) — o Caju tem "formato de caju", não de cajueiro (PR #6).
