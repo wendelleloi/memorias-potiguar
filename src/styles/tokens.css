@@ -24,11 +24,15 @@
   --floor-2: #ded1b3;
   --wood: #8a5a33;
   --path: #0b7a8a;
+  --tank-a: #a9dce6;
+  --tank-b: #e9b6c0;
 
   /* Blocos: mesma cor nos dois temas; sempre acompanhados de ícone e texto. */
   --blk-move: #0b7a8a;
   --blk-turn: #ffc93c;
   --blk-act: #c93d1b;
+  --blk-loop: #6b4bb8;
+  --blk-cond: #2e7d32;
   --on-turn: #2a2100;
 }
 
@@ -48,6 +52,8 @@
     --floor: #3b4b50;
     --floor-2: #344449;
     --path: #ffc93c;
+    --tank-a: #2f6f7b;
+    --tank-b: #85505e;
     color-scheme: dark;
   }
 }
@@ -67,5 +73,7 @@
   --floor: #3b4b50;
   --floor-2: #344449;
   --path: #ffc93c;
+  --tank-a: #2f6f7b;
+  --tank-b: #85505e;
   color-scheme: dark;
 }

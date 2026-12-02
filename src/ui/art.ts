@@ -1,4 +1,4 @@
-import type { Op } from '../core';
+import type { Op, TrackBlockKind } from '../core';
 
 /**
  * Arte vetorial do jogo (SVG em texto). Tudo original, licença CC BY-SA 4.0 junto com o conteúdo.
@@ -50,9 +50,47 @@ const mossoroLiberdade = (): string => `<svg viewBox="0 0 320 200" role="img" ar
     <path d="M274 152 V108 M274 108 L260 98 M274 108 L288 98 M274 108 L262 118 M274 108 L286 118" stroke="#17794A" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 
+/** Pilha de sal: triângulo branco, usado nas salinas. `x`,`y` é o centro da base. */
+const saltPile = (x: number, y: number, w: number): string =>
+  `<path d="M${x - w / 2} ${y} L${x} ${y - w * 0.8} L${x + w / 2} ${y}Z" fill="#fff" stroke="#8C9AA3" stroke-width="2" stroke-linejoin="round"/>`;
+
+const windTurbine = (x: number, y: number, h: number): string =>
+  `<path d="M${x} ${y} V${y - h}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M${x} ${y - h} L${x - h * 0.35} ${y - h - h * 0.3} M${x} ${y - h} L${x + h * 0.35} ${y - h - h * 0.3} M${x} ${y - h} V${y - h * 1.45}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+
+const macauGuamare = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração de salinas com tanques azuis e rosa, montes de sal branco e torres de energia eólica">
+    <rect width="320" height="200" fill="#BFE7EE"/><circle cx="60" cy="42" r="22" fill="#FFC93C"/>
+    ${windTurbine(210, 100, 56)}${windTurbine(262, 104, 44)}${windTurbine(160, 102, 36)}
+    <rect y="100" width="320" height="100" fill="#EAC5B5"/>
+    <rect x="14" y="116" width="90" height="34" rx="6" fill="#A9DCE6"/><rect x="116" y="116" width="90" height="34" rx="6" fill="#E9B6C0"/>
+    <rect x="218" y="116" width="88" height="34" rx="6" fill="#A9DCE6"/><rect x="14" y="158" width="90" height="34" rx="6" fill="#E9B6C0"/>
+    <rect x="116" y="158" width="90" height="34" rx="6" fill="#A9DCE6"/><rect x="218" y="158" width="88" height="34" rx="6" fill="#E9B6C0"/>
+    ${saltPile(150, 150, 30)}${saltPile(184, 150, 22)}${saltPile(60, 192, 28)}
+  </svg>`;
+
 export const ALBUM_ART: Record<string, () => string> = {
   'forte-reis-magos': forteReisMagos,
   'mossoro-liberdade': mossoroLiberdade,
+  'macau-guamare': macauGuamare,
+};
+
+/** Seu Salino, o salineiro que ajuda o carrinho de sal (Fase 3). */
+const SALINO = `
+  <circle cx="32" cy="32" r="32" fill="#8FD3DC"/>
+  <path d="M12 64 C12 50 22 46 32 46 C42 46 52 50 52 64Z" fill="#fff"/>
+  <circle cx="32" cy="32" r="13" fill="#C98B5B"/>
+  <circle cx="27" cy="31" r="1.8" fill="#2B2E32"/><circle cx="37" cy="31" r="1.8" fill="#2B2E32"/>
+  <path d="M27 37 Q32 41 37 37" fill="none" stroke="#7A3F1E" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="32" cy="22" rx="22" ry="5.5" fill="#F4E4B8" stroke="#B08A4A" stroke-width="2"/>
+  <path d="M20 22 C20 8 44 8 44 22Z" fill="#F4E4B8" stroke="#B08A4A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20.5 19 H43.5" stroke="#C93D1B" stroke-width="3"/>`;
+
+export const salinoIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${SALINO}</svg>`;
+
+/** Rosto de quem fala na tela de história (campo `story.dialogue.avatar`). */
+export const AVATARS: Record<'caju' | 'salino', () => string> = {
+  caju: bubbleIcon,
+  salino: salinoIcon,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();
@@ -67,4 +105,16 @@ export const BLOCK_ICON: Record<Op, string> = {
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 17 V11 a4 4 0 0 1 4 -4 H12" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10.5 2.5 L15.5 7 L10.5 11.5Z" fill="currentColor"/></svg>',
   pickKey:
     '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.6 10 H18 M14.5 10 V13.5 M18 10 V12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+};
+
+/** �cones dos blocos do motor loop-track (usam currentColor). */
+export const TRACK_ICON: Record<TrackBlockKind, string> = {
+  forward:
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10 L10 3 V7 H2 V13 H10 V17Z" fill="currentColor"/></svg>',
+  collect:
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 H14 L16.5 17 H3.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 4 Q10 7 13 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  repeat:
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11 a6 6 0 0 1 10.5 -4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 2.5 V8.5 H10Z" fill="currentColor"/><path d="M16 9 a6 6 0 0 1 -10.5 4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4 17.5 V11.5 H10Z" fill="currentColor"/></svg>',
+  ifSalt:
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 L18 17 H2Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="10" cy="13.2" r="1.4" fill="currentColor"/><path d="M10 7.6 V10.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
 };
