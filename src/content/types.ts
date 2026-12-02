@@ -112,6 +112,8 @@ export interface LevelBase {
   order: number;
   title: string;
   city: string;
+  /** Posição da cidade no mapa do RN (graus, sede do município, aproximada). */
+  map: { lat: number; lon: number };
   skills: SkillRef[];
   interdisciplinary: string[];
   story: { intro: string[]; place: string; dialogue?: StoryDialogue };

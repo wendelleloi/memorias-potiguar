@@ -5,6 +5,7 @@
   "order": 1,
   "title": "Natal e o Forte dos Reis Magos",
   "city": "Natal",
+  "map": { "lat": -5.795, "lon": -35.209 },
   "skills": [{ "code": "EF05CO04", "label": "Sequência de comandos", "verify": true }],
   "interdisciplinary": ["História"],
   "story": {

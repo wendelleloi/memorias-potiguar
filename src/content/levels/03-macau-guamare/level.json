@@ -5,6 +5,7 @@
   "order": 3,
   "title": "O sal e o vento",
   "city": "Macau e Guamaré",
+  "map": { "lat": -5.115, "lon": -36.634 },
   "skills": [{ "code": "EF05CO04", "label": "Repetição e condição", "verify": true }],
   "interdisciplinary": ["Matemática", "Geografia"],
   "story": {

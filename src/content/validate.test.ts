@@ -133,3 +133,16 @@ describe('validateLevel', () => {
     });
   });
 });
+
+describe('validateLevel: map', () => {
+  it('exige map com lat e lon', () => {
+    const l = structuredClone(level01) as Record<string, any>;
+    delete l.map;
+    assert.ok(validateLevel(l).some((e) => e.includes('map precisa')));
+  });
+  it('recusa ponto fora do RN', () => {
+    const l = structuredClone(level01) as Record<string, any>;
+    l.map = { lat: -8.05, lon: -34.9 };
+    assert.ok(validateLevel(l).some((e) => e.includes('fora do Rio Grande do Norte')));
+  });
+});

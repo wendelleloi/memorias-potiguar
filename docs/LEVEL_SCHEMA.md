@@ -13,6 +13,7 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | `engine` | texto | Motor implementado (`program-grid`, `logic-locks` ou `loop-track`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
+| `map` | objeto | `{ "lat": -5.795, "lon": -35.209 }`: sede do município, em graus (aproximado). Põe a fase no mapa do RN; o validador recusa pontos fora do estado. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
 | `interdisciplinary` | lista | Ex.: `["História"]`. |
 | `story.intro` | lista de textos | Parágrafos curtos. |
