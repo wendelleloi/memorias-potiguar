@@ -27,7 +27,7 @@ o que ainda vem, sem nota nem pontuação (C2).
 2. **Tudo que o jogo ensina**
    **Given** as fases registradas
    **When** a página abre
-   **Then** aparece uma linha por habilidade do `level.json` (sem repetir códigos), com a fase e a cidade
+   **Then** aparece uma linha por habilidade do `level.json` (sem repetir a mesma habilidade), com a fase e a cidade
    **And** as áreas interdisciplinares aparecem junto da fase
 
 3. **Conquistadas em texto**
