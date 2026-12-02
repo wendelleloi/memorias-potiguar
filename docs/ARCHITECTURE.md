@@ -21,8 +21,7 @@ Duas ideias organizam tudo:
 
 1. **Núcleo puro.** `src/core/` contém as regras (andar, virar, pegar chave, validar vitória). Não sabe que existe tela.
    Por isso é rápido de testar (`npm test`) e a interface só "toca o filme" que o núcleo devolve.
-2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases (as Fases 1 e 3 usam
-   `program-grid`). Só uma mecânica nova exige código novo.
+2. **Fases são dados.** Uma fase é um `level.json`. O mesmo motor serve a várias fases. Só uma mecânica nova exige código novo.
 
 ## Fluxo de uma fase
 
@@ -39,8 +38,16 @@ fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HT
 - `step(map, estado, comando)` executa **um** comando e devolve novo estado + evento. Função pura.
 - `run(spec, programa)` executa tudo e devolve um **trace**: lista de quadros `{ i, op, before, after, ev }`.
 - A interface anima o trace (execução normal) ou avança um quadro por clique ("Passo a passo").
-- `maxSteps` impede repetição infinita quando houver laços (Fase 3).
-- Quando o Blockly entrar (Fase 3), ele gerará uma **AST em JSON** que o interpretador entende. Nunca JavaScript executável.
+- `maxSteps` impede execução sem fim.
+
+## O carrinho de sal (`core/cart/`, motor `salt-cart`, Fase 3)
+
+- O editor é o **Blockly 13** (`engines/salt-cart/blockly-editor.ts`), só `blockly/core` e mensagens pt-BR, sem
+  geradores de código. Ele é carregado com `import()` só na Fase 3, para não pesar nas outras fases.
+- Os blocos viram uma **AST em JSON** (`CartStmt[]`: `op`, `repeat`, `if`) que `runCart` executa. Nunca JavaScript.
+- `runCart` devolve um trace com o `id` do bloco de cada passo. A interface destaca o bloco que está rodando.
+- Mouse e teclado: a navegação por teclado é nativa do Blockly 13 (ver `docs/adr/0003-blockly-13-sem-plugin.md`).
+  As imagens do Blockly ficam em `public/blockly-media/` para funcionar offline.
 
 ## Como criar um motor (ex.: `logic-locks`, Fase 2)
 

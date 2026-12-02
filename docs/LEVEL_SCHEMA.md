@@ -10,7 +10,7 @@ O validador (`src/content/validate.ts`) é a fonte da verdade e explica os erros
 | ----- | ---- | ----- |
 | `schemaVersion` | `1` | Fixo. |
 | `id` | texto | `NN-cidade-tema`, igual ao nome da pasta. |
-| `engine` | texto | Motor implementado (`program-grid` ou `logic-locks`). |
+| `engine` | texto | Motor implementado (`program-grid`, `logic-locks` ou `salt-cart`). |
 | `order` | inteiro | Posição no jogo (1 a 6). Único. |
 | `title`, `city` | texto | Título da fase e cidade. |
 | `skills` | lista | `{ code, label, verify }`. Código no formato `EF05CO04`. Mantenha `verify: true` até conferir na BNCC. |
@@ -77,6 +77,29 @@ Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
 
 `statements` precisa de ao menos 2 afirmações, contendo pelo menos uma verdadeira (`true`) e uma falsa (`false`).
 
+## Minijogo `math`
+
+```json
+{
+  "type": "math",
+  "instruction": "Ajude Seu Salino a fechar a conta do carregamento. Escreva só o número.",
+  "source": "Contas criadas para a história. Os números não são dados reais das salinas.",
+  "questions": [
+    {
+      "text": "Caju recolheu 8 montes de sal. Cada monte enche 3 sacas. Quantas sacas ele encheu?",
+      "answer": 24,
+      "unit": "sacas",
+      "hint": "São 8 grupos de 3 sacas.",
+      "explanation": "8 montes × 3 sacas = 24 sacas."
+    }
+  ]
+}
+```
+
+- `questions` precisa de ao menos 2 contas. `answer` é um número inteiro.
+- `hint` aparece quando a resposta ainda não está certa e **não pode conter o número da resposta**.
+- Se os números forem inventados para a história, diga isso em `source`.
+
 ## Motor `logic-locks`
 
 ```json
@@ -122,6 +145,38 @@ Frases com mais de 25 palavras são recusadas (leitura em voz alta no 5º ano).
   (folga para o aluno errar e ajustar).
 - `solutionNotes` cobre todos os passos da solução, em ordem, sem buracos.
 - Inclua um erro instrutivo possível (bater na parede, porta sem chave).
+
+## Motor `salt-cart`
+
+Carrinho programado com blocos do Blockly (mouse ou teclado). Os blocos viram uma lista de comandos (dados) que o
+núcleo `core/cart` executa. Nunca código.
+
+```json
+{
+  "grid": { "rows": ["#######", "#S.$..#", "#####.#", "#E$...#", "#######"] },
+  "legend": { "#": "água da salina", ".": "trilho", "S": "início", "E": "depósito", "$": "monte de sal" },
+  "startDir": "E",
+  "allowedBlocks": ["forward", "turnLeft", "turnRight", "collect", "repeat", "ifSalt"],
+  "maxBlocks": 20,
+  "maxSteps": 200,
+  "solution": [
+    { "type": "repeat", "times": 4, "body": [
+      { "type": "op", "op": "forward" },
+      { "type": "if", "cond": "saltHere", "body": [{ "type": "op", "op": "collect" }] }
+    ] },
+    { "type": "op", "op": "turnRight" }
+  ],
+  "solutionNotes": ["Uma frase por parte do programa."]
+}
+```
+
+- Grade: `#` água, `.` trilho, `S` início, `E` depósito, `$` monte de sal. Exatamente um `S` e um `E`, ao menos um `$`.
+- Chegar ao depósito encerra a execução: vence se todo o sal foi coletado.
+- Comandos: `{ "type": "op", "op": "forward|turnLeft|turnRight|collect" }`,
+  `{ "type": "repeat", "times": 1-20, "body": [...] }` e `{ "type": "if", "cond": "saltHere", "body": [...] }`.
+- Cada bloco conta 1 em `maxBlocks` (o "repita" e o "se" contam, e os blocos de dentro também).
+- `solution` **é executada nos testes**, só pode usar `allowedBlocks` e usa no máximo 70% de `maxBlocks`.
+  Escolha `maxBlocks` pequeno o bastante para que o aluno precise do "repita".
 
 ## Ao criar uma fase
 
