@@ -3,6 +3,7 @@ import { listFairEngine } from './list-fair';
 import { logicLocksEngine } from './logic-locks';
 import { loopTrackEngine } from './loop-track';
 import { programGridEngine } from './program-grid';
+import { routeGraphEngine } from './route-graph';
 import type { PuzzleEngine } from './types';
 
 /**
@@ -14,6 +15,7 @@ const ENGINES: Record<EngineId, PuzzleEngine> = {
   'logic-locks': logicLocksEngine,
   'loop-track': loopTrackEngine,
   'list-fair': listFairEngine,
+  'route-graph': routeGraphEngine,
 };
 
 export const getEngine = (id: EngineId): PuzzleEngine => ENGINES[id];

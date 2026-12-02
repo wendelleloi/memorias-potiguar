@@ -53,7 +53,7 @@ describe('validateLevel', () => {
 
   it('rejeita motor ainda não implementado', () => {
     const l = clone();
-    l.engine = 'route-graph';
+    l.engine = 'motor-inexistente';
     assert.ok(has(validateLevel(l), 'não está implementado'));
   });
 

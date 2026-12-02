@@ -1,4 +1,5 @@
 import type { Op, TrackBlockKind } from '../core';
+import type { AvatarId } from '../content/types';
 
 /**
  * Arte vetorial do jogo (SVG em texto). Tudo original, licença CC BY-SA 4.0 junto com o conteúdo.
@@ -101,11 +102,27 @@ const LINHA = `
 
 export const linhaIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${LINHA}</svg>`;
 
+/** Capitã Brisa, a aviadora de Parnamirim (Fase 5): gorro de couro, óculos de voo e lenço. */
+const BRISA = `
+  <circle cx="32" cy="32" r="32" fill="#BFE3F5"/>
+  <path d="M12 64 C12 50 22 46 32 46 C42 46 52 50 52 64Z" fill="#4E6B3A"/>
+  <path d="M24 47 L32 54 L40 47 L44 58 L36 54Z" fill="#E8542B"/>
+  <circle cx="32" cy="34" r="13" fill="#8E5A3C"/>
+  <circle cx="27" cy="34" r="1.8" fill="#2B2E32"/><circle cx="37" cy="34" r="1.8" fill="#2B2E32"/>
+  <path d="M27 40 Q32 44 37 40" fill="none" stroke="#4A2616" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18 36 C16 14 48 14 46 36 C44 26 40 22 32 22 C24 22 20 26 18 36Z" fill="#7A4A2A" stroke="#4A2616" stroke-width="1.5"/>
+  <circle cx="25" cy="24" r="5" fill="#BFE3F5" stroke="#3C4A52" stroke-width="2.5"/>
+  <circle cx="39" cy="24" r="5" fill="#BFE3F5" stroke="#3C4A52" stroke-width="2.5"/>
+  <path d="M30 24 H34" stroke="#3C4A52" stroke-width="2.5"/>`;
+
+export const brisaIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${BRISA}</svg>`;
+
 /** Rosto de quem fala na tela de história (campo `story.dialogue.avatar`). */
-export const AVATARS: Record<'caju' | 'salino' | 'linha', () => string> = {
+export const AVATARS: Record<AvatarId, () => string> = {
   caju: bubbleIcon,
   salino: salinoIcon,
   linha: linhaIcon,
+  brisa: brisaIcon,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();
@@ -194,3 +211,17 @@ const seridoFeira = (): string => `<svg viewBox="0 0 320 200" role="img" aria-la
     <path d="M40 166 H220" stroke="#7A2411" stroke-width="4"/></svg>`;
 
 ALBUM_ART['serido-feira'] = seridoFeira;
+
+const litoralSul = (): string => `<svg viewBox="0 0 320 200" role="img" aria-label="Ilustração de falésias coloridas em Pipa, com o mar, um golfinho e uma pipa no céu">
+    <rect width="320" height="200" fill="#9ED8EA"/><circle cx="56" cy="40" r="20" fill="#FFC93C"/>
+    <path d="M236 30 l18 -14 l14 18 l-18 14z" fill="#E8542B" stroke="#7A2411" stroke-width="2"/>
+    <path d="M250 48 q-6 14 4 22 q-8 10 2 20" fill="none" stroke="#7A2411" stroke-width="2"/>
+    <path d="M0 96 H150 L170 130 H0Z" fill="#C9653A"/><path d="M0 110 H158 L170 130 H0Z" fill="#E7A65A"/>
+    <path d="M0 96 H150 L146 88 H0Z" fill="#3B7A3A"/>
+    <rect y="130" width="320" height="70" fill="#0B7A8A"/>
+    <path d="M0 130 H320" stroke="#F5E6C0" stroke-width="6"/>
+    <path d="M200 162 q20 -22 44 -4 q-8 2 -10 8 q-16 -8 -34 -4z" fill="#5E7B8C"/>
+    <path d="M222 150 l6 -10 l4 12z" fill="#5E7B8C"/>
+    <path d="M0 176Q20 168 40 176T80 176T120 176T160 176" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/></svg>`;
+
+ALBUM_ART['litoral-sul'] = litoralSul;

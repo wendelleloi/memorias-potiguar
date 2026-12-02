@@ -24,6 +24,7 @@ export const MINIGAME_STEP_TITLE = {
   truefalse: 'Verdadeiro ou falso',
   math: 'Matemática',
   memory: 'Memória',
+  'graph-count': 'Contar o grafo',
 } as const;
 
 /** Blocos do carrinho de sal (motor loop-track), com a categoria da paleta e a classe de cor. */
@@ -190,4 +191,40 @@ export const listMsg = {
   undo: 'Desfiz a última operação.',
   restart: 'Voltei a barraca para o começo desta missão.',
   win: 'Barraca arrumada! O fragmento do mapa estava embaixo da toalha bordada.',
+};
+
+/** Falas da Capitã Brisa no motor route-graph (Fase 5). */
+export const routeMsg = {
+  hello: (from: string, to: string) => `Oi! Sou a Capitã Brisa. Vamos de ${from} até ${to} pela rota mais curta?`,
+  go: (city: string, km: number, total: number) => `Fomos até ${city} por uma estrada de ${km}. Total até aqui: ${total}.`,
+  back: (city: string) => `Voltamos para ${city}.`,
+  restart: 'Recomeçamos do ponto de partida.',
+  arrived: (total: number) => `Chegamos! A rota soma ${total}.`,
+  longer: (total: number) =>
+    `Chegamos com ${total}, mas existe uma rota mais curta. Volte e teste outro caminho.`,
+  shortest: 'Essa é a rota mais curta! Agora, uma pergunta.',
+  edgeQuestion: 'Quantas estradas (arestas) a sua rota usou?',
+  edgeRight: (n: number) => `Isso! A rota usou ${n} estradas. Cada estrada é uma aresta do grafo.`,
+  edgeWrong: 'Ainda não. Conte as estradas tracejadas, uma por uma, da partida até a chegada.',
+  win: 'Rota encontrada! O quinto pedaço do mapa está salvo.',
+  experimentButton: (a: string, b: string) => `Fechar a estrada ${a}–${b}`,
+  experiment: (total: number, route: string, ties: number) =>
+    ties > 1
+      ? `Sem essa estrada, a menor rota soma ${total}. Agora há ${ties} rotas empatadas. Uma delas: ${route}.`
+      : `Sem essa estrada, a menor rota soma ${total} e passa por ${route}.`,
+};
+
+/** Textos do minijogo graph-count. */
+export const graphCountText = {
+  title: 'Conte o grafo das praias',
+  vertices: 'Quantos vértices (pontos) o grafo tem?',
+  edges: 'Quantas arestas (ligações) o grafo tem?',
+  hub: 'Qual lugar tem mais ligações?',
+  check: 'Conferir',
+  right: 'Certo!',
+  wrong: 'Ainda não. Conte de novo, marcando com o dedo cada um que já contou.',
+  done: 'Você contou o grafo inteiro! Agora, faça a atividade no caderno.',
+  unpluggedTitle: 'Atividade desplugada',
+  print: 'Imprimir atividade',
+  next: 'Continuar',
 };
