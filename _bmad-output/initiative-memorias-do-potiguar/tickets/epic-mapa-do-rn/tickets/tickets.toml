@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Mapa do RN com fases desbloqueadas e progresso salvo"
+description = "Jogar abre o mapa do RN; cada fase é uma cidade, a próxima se desbloqueia ao terminar a anterior e o progresso fica salvo no navegador."
+verify = "Só pelo teclado: Jogar abre o mapa, só a Fase 1 está aberta, terminar a Fase 1 abre a Fase 2 no mapa, e recarregar a página mantém isso; npm run check passa."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "medium"
+refine = false
+
+[[entry]]
+id = 2
+type = "story"
+title = "Página de habilidades conquistadas"
+description = "Do menu, o aluno abre a página com todas as habilidades do jogo, vendo quais já conquistou e em que fase, sem nota."
+verify = "Depois de terminar a Fase 1, a página mostra a habilidade dela como conquistada (com texto, não só cor) e as outras como a conquistar; npm run check passa."
+covers = ["R6"]
+after = [{ entry = 1, needs = "progresso salvo no navegador" }]
+hitl = false
+risk = "low"
+refine = false

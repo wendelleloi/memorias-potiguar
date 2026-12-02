@@ -7,7 +7,7 @@ covers: ["R6"]
 sources: ["_bmad-output/initiative-memorias-do-potiguar/initiative-memorias-do-potiguar.md"]
 companions: []
 after: ["epic-fase-5-rotas-grafos"]
-refined: false
+refined: true
 risk: medium
 ---
 
