@@ -1,4 +1,5 @@
 # Aprovado por wendell em 2026-12-02. Ordem das tabelas = ordem de construção.
+# Épico 11 acrescentado em 2026-12-02 a pedido de wendell, logo depois do épico 1.
 
 [[epic]]
 id = 1
@@ -6,6 +7,14 @@ slug = "epic-fotos-dos-lugares"
 title = "Fotos reais dos lugares com crédito"
 description = "A história e o cartão do álbum de cada fase mostram uma foto real do lugar, com autor, licença e link."
 covers = ["R1"]
+
+[[epic]]
+id = 11
+slug = "epic-menu-e-caju"
+title = "Menu inicial e Caju redesenhado"
+description = "O jogo abre num menu com Jogar e Créditos das fotos, e o Caju ganha um desenho novo de caju-robô."
+covers = []
+after = [{ epic = 1, needs = "campo photo com crédito nas fases" }]
 
 [[epic]]
 id = 2
