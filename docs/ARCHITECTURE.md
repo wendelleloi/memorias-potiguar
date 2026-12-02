@@ -42,7 +42,11 @@ fase atual e o `PuzzleResult` do aluno. Cada motor recebe um `host` (elemento HT
 - `maxSteps` impede repetição infinita quando houver laços (Fase 3).
 - Repetição e condição (Fase 3) vivem em outro núcleo, `core/track/`, que executa uma **AST em JSON**
   (`repeat`, `ifSalt`, `forward`, `collect`) e devolve um trace com o caminho de cada bloco na árvore. Nunca JavaScript
-  executável. A Fase 3 usa um editor de blocos próprio (`engines/loop-track`); o Blockly só entra se um motor futuro precisar.
+  executável.
+- O editor da Fase 3 é o **Blockly 13** (`engines/loop-track/blockly-editor.ts`): arrastar com o mouse e montar só com
+  o teclado (navegação nativa, ver `docs/adr/0003-blockly-13-sem-plugin.md`). Só `blockly/core` e mensagens pt-BR, sem
+  geradores de código: os blocos viram `TrackCmd[]`. Ele é baixado com `import()` só na Fase 3, e as imagens ficam em
+  `public/blockly-media/` para funcionar offline. O caminho de cada passo do trace aponta o bloco a destacar.
 
 ## Como criar um motor (ex.: `logic-locks`, Fase 2)
 

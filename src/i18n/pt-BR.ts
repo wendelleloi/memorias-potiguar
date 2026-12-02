@@ -49,8 +49,14 @@ export const trackBlockName = (cmd: { op: TrackBlockKind; times?: number }): str
 
 export const trackMsg = {
   hello: 'Oi! Eu sou o Seu Salino. Monte o programa do carrinho e aperte Executar.',
-  empty: 'Me dê pelo menos um bloco.',
-  full: 'O programa já está cheio. Tente usar menos blocos.',
+  loading: 'Preparando os blocos…',
+  loadError: 'Os blocos não carregaram. Recarregue a página.',
+  empty: 'Me dê pelo menos um bloco. Encaixe embaixo de “ao começar”.',
+  tooMany: (n: number, max: number) => `Seu programa tem ${n} blocos, e o limite é ${max}. Use o “repita” para economizar.`,
+  loose: (n: number) =>
+    n === 1
+      ? 'Há 1 grupo de blocos solto. Ele só roda se estiver encaixado em “ao começar”.'
+      : `Há ${n} grupos de blocos soltos. Eles só rodam se estiverem encaixados em “ao começar”.`,
   reset: 'Voltei o carrinho ao primeiro tanque.',
   work: (blocks: number, work: number) => `Com ${blocks} blocos você faz o trabalho de ${work}. Experimente!`,
   forward: 'Andando um tanque…',

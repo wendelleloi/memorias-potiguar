@@ -23,7 +23,7 @@ Marque cada item e transforme em issue. Itens da mesma fase podem ser feitos em 
 | Fase | Mecânica | Motor | Depende de |
 | ---- | -------- | ----- | ---------- |
 | 2 Mossoró | Lógica NÃO/E/OU | `logic-locks` (feito) | Núcleo `core/logic` (feito) |
-| 3 Macau e Guamaré | Repetição e condição | `loop-track` (feito, editor de blocos próprio, sem Blockly) | Núcleo `core/track` (feito) |
+| 3 Macau e Guamaré | Repetição e condição | `loop-track` (feito, editor Blockly com mouse e teclado) | Núcleo `core/track` (feito) |
 | 4 Seridó | Listas | `list-sorter` (novo) | Núcleo `core/lists` |
 | 5 Pipa e Parnamirim | Grafos e rotas | `route-graph` (novo) | Núcleo `core/graph` (menor caminho) e mapa do RN em SVG |
 | 6 Farol da Memória | Decomposição | `flowchart` (novo) | Motores anteriores |

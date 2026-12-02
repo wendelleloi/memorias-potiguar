@@ -98,8 +98,8 @@ O aluno divide `total` por `groupSize` olhando o desenho (uma linha por grupo) e
 
 ## Motor `loop-track`
 
-Um carrinho anda por uma fila de tanques e coleta sal. O aluno monta um programa em árvore com blocos que podem ficar
-dentro de outros (`repeat` e `ifSalt`).
+Um carrinho anda por uma fila de tanques e coleta sal. O aluno monta o programa no Blockly (mouse ou teclado), com blocos que podem
+ficar dentro de outros (`repeat` e `ifSalt`). Só conta o que está encaixado em "ao começar".
 
 ```json
 {
@@ -123,6 +123,7 @@ dentro de outros (`repeat` e `ifSalt`).
   com mensagem própria.
 - `maxBlocks` conta todos os blocos, inclusive os de dentro. `solution` deve usar no máximo 70% dele.
 - `maxSteps` conta comandos executados e voltas de repetição.
+- `maxRepeat` é o maior número aceito no campo do "repita".
 - O validador exige que a fase **precise** de `repeat` (o mesmo caminho bloco a bloco não pode caber em `maxBlocks`) e de
   `ifSalt` (sem a condição a `solution` precisa falhar, esse é o erro instrutivo).
 - `solutionNotes`: `from` e `to` contam os blocos da `solution` em pré-ordem (o bloco, depois os filhos).
