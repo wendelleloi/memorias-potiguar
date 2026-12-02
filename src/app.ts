@@ -1,31 +1,42 @@
 import { Voice } from './a11y/voice';
+import { photoCredits } from './content/credits';
 import type { Level } from './content/types';
 import { getEngine, type PuzzleResult } from './engines';
-import { MINIGAME_STEP_TITLE, STEP_TITLES } from './i18n/pt-BR';
+import { MINIGAME_STEP_TITLE, STEP_TITLES, menuText } from './i18n/pt-BR';
 import { mountMinigame } from './minigames';
+import { renderCredits } from './screens/credits';
 import { renderFinal } from './screens/final';
+import { renderMenu } from './screens/menu';
 import { renderStory } from './screens/story';
-import { $ } from './ui/dom';
+import { $, esc } from './ui/dom';
 
 type Screen = 'story' | 'puzzle' | 'timeline' | 'final';
 const SCREENS: Screen[] = ['story', 'puzzle', 'timeline', 'final'];
+/** Etapas em que sair da fase perde o que o aluno fez: pedem confirmação antes de ir ao menu. */
+const CONFIRM_LEAVE: Screen[] = ['puzzle', 'timeline'];
 
 /**
- * Casca do jogo: cabeçalho, etapas e a troca de telas de uma fase.
- * Fluxo de cada fase: história → puzzle (motor) → minijogo → reflexão.
+ * Casca do jogo: cabeçalho, menu, créditos e a troca de telas de uma fase.
+ * Fluxo de cada fase: história → puzzle (motor) → minijogo → reflexão. O jogo abre no menu.
  */
 export function startApp(root: HTMLElement, levels: Level[]): void {
   const voice = new Voice();
   let levelIndex = 0;
   let result: PuzzleResult | null = null;
+  /** Etapa atual da fase, ou null no menu e nos créditos. */
+  let current: Screen | null = null;
 
   root.innerHTML = `
     <div class="wrap">
       <header class="top">
         <div class="brand"><b>Memórias do Potiguar</b><span class="tag">Protótipo</span></div>
-        <nav aria-label="Etapas da fase"><ol class="steps" id="steps"></ol></nav>
-        <button class="voice" id="voice" type="button" aria-pressed="false">Voz: desligada</button>
+        <nav aria-label="Etapas da fase" id="stepsNav" hidden><ol class="steps" id="steps"></ol></nav>
+        <div class="row">
+          <button class="voice" id="toMenu" type="button" hidden>${esc(menuText.menu)}</button>
+          <button class="voice" id="voice" type="button" aria-pressed="false">Voz: desligada</button>
+        </div>
       </header>
+      <div id="leave"></div>
       <main id="screen"></main>
       <footer>
         Datas históricas conforme fontes citadas em cada fase; o conteúdo deve ser revisado por professor ou historiador.
@@ -44,15 +55,79 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
 
   const level = (): Level => levels[levelIndex] as Level;
 
-  function enter(name: Screen): void {
-    const current = SCREENS.indexOf(name);
-    const titles = [STEP_TITLES[0], STEP_TITLES[1], MINIGAME_STEP_TITLE[level().minigame.type], STEP_TITLES[3]];
-    $('#steps', root).innerHTML = titles.map(
-      (title, i) => `<li class="${i < current ? 'done' : ''}" ${i === current ? 'aria-current="step"' : ''}>${title}</li>`,
-    ).join('');
+  const stepsNav = $('#stepsNav', root);
+  const menuButton = $('#toMenu', root);
+  const leaveHost = $('#leave', root);
+
+  /** Troca de tela: desmonta o motor, limpa a tela e a confirmação de saída. */
+  function clear(): void {
     getEngine(level().engine).unmount();
+    leaveHost.innerHTML = '';
     screen.innerHTML = '';
     window.scrollTo({ top: 0 });
+  }
+
+  function showMenu(): void {
+    current = null;
+    clear();
+    stepsNav.hidden = true;
+    menuButton.hidden = true;
+    renderMenu(screen, {
+      voice,
+      onPlay: () => {
+        levelIndex = 0;
+        result = null;
+        showStory();
+      },
+      onCredits: showCredits,
+    });
+    focusHeading();
+  }
+
+  function showCredits(): void {
+    current = null;
+    clear();
+    stepsNav.hidden = true;
+    menuButton.hidden = false;
+    renderCredits(screen, photoCredits(levels), { onBack: showMenu });
+    focusHeading();
+  }
+
+  /** No meio do puzzle ou do minijogo, pergunta na própria página antes de sair (sem caixa do navegador). */
+  menuButton.onclick = () => {
+    if (!current || !CONFIRM_LEAVE.includes(current)) return showMenu();
+    leaveHost.innerHTML = `
+      <section class="card leave" role="alertdialog" aria-labelledby="t-leave" aria-describedby="d-leave">
+        <h2 id="t-leave">${esc(menuText.leaveTitle)}</h2>
+        <p id="d-leave">${esc(menuText.leaveText)}</p>
+        <div class="row">
+          <button class="btn alt" id="leaveNo" type="button">${esc(menuText.leaveNo)}</button>
+          <button class="btn go" id="leaveYes" type="button">${esc(menuText.leaveYes)}</button>
+        </div>
+      </section>`;
+    voice.speak(`${menuText.leaveTitle} ${menuText.leaveText}`);
+    $('#leaveYes', leaveHost).onclick = showMenu;
+    const stay = () => {
+      leaveHost.innerHTML = '';
+      menuButton.focus();
+    };
+    $('#leaveNo', leaveHost).onclick = stay;
+    $('.leave', leaveHost).addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') stay();
+    });
+    $<HTMLButtonElement>('#leaveNo', leaveHost).focus();
+  };
+
+  function enter(name: Screen): void {
+    current = name;
+    stepsNav.hidden = false;
+    menuButton.hidden = false;
+    const step = SCREENS.indexOf(name);
+    const titles = [STEP_TITLES[0], STEP_TITLES[1], MINIGAME_STEP_TITLE[level().minigame.type], STEP_TITLES[3]];
+    $('#steps', root).innerHTML = titles.map(
+      (title, i) => `<li class="${i < step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${title}</li>`,
+    ).join('');
+    clear();
   }
   const focusHeading = () => screen.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
 
@@ -101,5 +176,5 @@ export function startApp(root: HTMLElement, levels: Level[]): void {
     focusHeading();
   }
 
-  showStory();
+  showMenu();
 }
