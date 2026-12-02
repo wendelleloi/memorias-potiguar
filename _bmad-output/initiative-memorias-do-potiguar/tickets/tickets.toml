@@ -1,0 +1,77 @@
+# Aprovado por wendell em 2026-12-02. Ordem das tabelas = ordem de construção.
+
+[[epic]]
+id = 1
+slug = "epic-fotos-dos-lugares"
+title = "Fotos reais dos lugares com crédito"
+description = "A história e o cartão do álbum de cada fase mostram uma foto real do lugar, com autor, licença e link."
+covers = ["R1"]
+
+[[epic]]
+id = 2
+slug = "epic-fase-3-macau-sal"
+title = "Fase 3: Macau e Guamaré, o sal e o vento"
+description = "O aluno programa o carrinho de sal com repetição e condição e fecha a conta do carregamento."
+covers = ["R3"]
+after = [{ epic = 1, needs = "foto do lugar na história e no álbum" }]
+
+[[epic]]
+id = 3
+slug = "epic-fase-4-serido-listas"
+title = "Fase 4: Seridó e a lista da feira"
+description = "O aluno insere, remove e busca peças na lista da feira e joga a memória de bordados."
+covers = ["R4"]
+after = [{ epic = 1, needs = "foto do lugar na história e no álbum" }]
+
+[[epic]]
+id = 4
+slug = "epic-fase-5-rotas-grafos"
+title = "Fase 5: rotas pelo litoral sul"
+description = "O aluno acha a rota mais curta no grafo de cidades e conta as arestas usadas."
+covers = ["R5"]
+
+[[epic]]
+id = 5
+slug = "epic-mapa-do-rn"
+title = "Mapa do RN navegável com progresso"
+description = "O aluno escolhe a próxima cidade no mapa, as fases se desbloqueiam e o progresso fica salvo no navegador."
+covers = ["R6"]
+after = [{ epic = 4, needs = "grafo de cidades do RN reutilizado no mapa" }]
+
+[[epic]]
+id = 6
+slug = "epic-fase-6-farol"
+title = "Fase 6: Farol da Memória e o fechamento"
+description = "O aluno decompõe a missão final usando as quatro habilidades e vê o trajeto como grafo e o álbum completo."
+covers = ["R7"]
+after = [{ epic = 2, needs = "repetição e condição" }, { epic = 3, needs = "motor de listas" }, { epic = 5, needs = "mapa e trajeto salvo" }]
+
+[[epic]]
+id = 7
+slug = "epic-fases-1-2-roteiro-rea"
+title = "Fases 1 e 2 no roteiro do REA"
+description = "Natal ganha guardião e foto; Mossoró é refeita como Escola da Abolição, com cadeados de frases e quiz de direitos e cidadania."
+covers = ["R2"]
+after = [{ epic = 1, needs = "foto do lugar na história e no álbum" }]
+
+[[epic]]
+id = 8
+slug = "epic-material-do-professor"
+title = "Guia do professor e versão desplugada"
+description = "Cada fase tem guia (objetivo, BNCC, gabarito, debate) e versão em papel para imprimir."
+covers = ["R8"]
+
+[[epic]]
+id = 9
+slug = "epic-modo-duplas"
+title = "Modo em duplas"
+description = "Dois alunos jogam juntos como piloto e navegador e trocam de papel."
+covers = ["R9"]
+
+[[epic]]
+id = 10
+slug = "epic-nivel-mestre"
+title = "Nível Mestre para o 6º ano"
+description = "Desafios opcionais de classificar achados e de menor caminho com custo."
+covers = ["R10"]
+after = [{ epic = 4, needs = "grafo com pesos" }]
