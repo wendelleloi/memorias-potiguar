@@ -135,6 +135,9 @@ export function validateLevel(raw: unknown): string[] {
   } else if (mg.type === 'truefalse') {
     if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
     if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos.');
+    if (mg.avatar !== undefined && !AVATARS.includes(mg.avatar)) {
+      err(`minigame.avatar deve ser ${AVATARS.join(' ou ')}.`);
+    }
     const st: Obj[] = Array.isArray(mg.statements) ? mg.statements : [];
     if (st.length < 2) err('minigame.statements precisa de ao menos 2 afirmações.');
     st.forEach((s, i) => {

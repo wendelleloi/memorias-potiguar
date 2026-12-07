@@ -1,99 +1,108 @@
 import type { TrueFalseMinigame } from '../content/types';
+import { AVATARS, bubbleIcon } from '../ui/art';
 import { $, esc } from '../ui/dom';
 import type { MinigameContext } from './types';
 
-/** Minijogo "verdadeiro ou falso": verificar afirmações históricas. Sem nota, tentativas ilimitadas. */
+const SPEAKER_ICON =
+  '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7.5h3.5L11 4v12l-4.5-3.5H3z" fill="currentColor"/><path d="M14 7a4.5 4.5 0 0 1 0 6M16.2 4.8a7.5 7.5 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+/** Minijogo "verdadeiro ou falso": uma frase por vez, em letra grande, com explicação e barra de progresso. */
 export function mountTrueFalse(host: HTMLElement, spec: TrueFalseMinigame, ctx: MinigameContext): void {
-  const answers: (boolean | null)[] = spec.statements.map(() => null);
-  let checked = false;
-  let solved = false;
+  const total = spec.statements.length;
+  let index = 0;
+  let choice: boolean | null = null;
+  let right = false;
 
-  host.innerHTML = `
-    <section class="card panel" aria-labelledby="t-tf">
-      <h2 id="t-tf" tabindex="-1">Verdadeiro ou falso</h2>
-      <p>${esc(spec.instruction)}</p>
-      <ol class="tf" id="tf"></ol>
-      <p class="status" id="tfMsg" role="status" aria-live="polite"></p>
-      <div class="row">
-        <button class="btn" id="tfCheck" type="button">Conferir respostas</button>
-        <button class="btn go" id="tfNext" type="button" hidden>Continuar</button>
-      </div>
-      <p class="muted">Fonte: ${esc(spec.source)}</p>
-    </section>`;
+  const title = spec.title ?? 'Verdadeiro ou falso';
+  const speaker = spec.who ?? 'Caju';
+  const avatar = spec.avatar ? AVATARS[spec.avatar]() : bubbleIcon();
 
-  const list = $('#tf', host);
-  const message = $('#tfMsg', host);
+  function render(focusSelector?: string): void {
+    const st = spec.statements[index]!;
+    const isLast = index === total - 1;
 
-  function render(focus?: { idx: number; val: boolean }): void {
-    list.innerHTML = '';
-    spec.statements.forEach((st, idx) => {
-      const choice = answers[idx];
-      const right = choice === st.answer;
-      const li = document.createElement('li');
-      if (checked && choice !== null) li.className = right ? 'ok' : 'no';
+    const segments = spec.statements
+      .map((_, i) => `<span class="quiz-seg${i <= index ? ' filled' : ''}"></span>`)
+      .join('');
 
-      const note =
-        checked && choice !== null
-          ? right
-            ? `<span class="mark">✓ Correto! ${esc(st.explanation)}</span>`
-            : `<span class="mark">✗ Ainda não. Pense de novo e tente outra opção.</span>`
-          : '';
+    const trueCls = choice === true ? (right ? 'quiz-opt ok' : 'quiz-opt no') : 'quiz-opt';
+    const falseCls = choice === false ? (right ? 'quiz-opt ok' : 'quiz-opt no') : 'quiz-opt';
 
-      li.innerHTML = `<div class="tf-txt"><span>${esc(st.text)}</span>${note}</div>`;
+    const feedback =
+      choice !== null
+        ? `
+      <div class="quiz-feedback ${right ? 'ok' : 'no'}" role="status" aria-live="polite">
+        <span class="face">${avatar}</span>
+        <div>
+          <b>${esc(speaker)}</b>
+          <p>${right ? `Isso! ${esc(st.explanation)}` : 'Ainda não. Pense com calma e tente a outra opção.'}</p>
+        </div>
+      </div>`
+        : '';
 
-      const btns = document.createElement('div');
-      btns.className = 'tf-btns';
-      (
-        [
-          [true, 'Verdadeiro'],
-          [false, 'Falso'],
-        ] as const
-      ).forEach(([val, label]) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'tf-opt' + (choice === val ? ' sel' : '');
-        b.textContent = label;
-        b.setAttribute('aria-pressed', String(choice === val));
-        b.setAttribute('aria-label', `${label}: ${st.text}`);
-        b.disabled = solved;
-        b.onclick = () => {
-          answers[idx] = val;
-          checked = false;
-          message.textContent = '';
-          render({ idx, val });
-        };
-        btns.append(b);
-      });
+    const nextRow = right
+      ? `<div class="quiz-next"><button class="btn sun" id="quizNext" type="button">${isLast ? 'Continuar' : 'Próxima pergunta'}</button></div>`
+      : '';
 
-      li.append(btns);
-      list.append(li);
-    });
+    host.innerHTML = `
+      <section class="quiz" aria-labelledby="t-tf">
+        <div class="quiz-top">
+          <h2 id="t-tf" class="quiz-kick" tabindex="-1">${esc(title)}</h2>
+          <div class="quiz-bar" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${index + 1}">
+            ${segments}
+            <span class="sr-only">Pergunta ${index + 1} de ${total}</span>
+          </div>
+        </div>
+        <article class="card quiz-card">
+          <blockquote class="quiz-quote">“${esc(st.text)}”</blockquote>
+          <div class="quiz-actions">
+            <button type="button" id="optTrue" class="${trueCls}" aria-pressed="${choice === true}" ${right ? 'disabled' : ''}>
+              Verdadeiro${choice === true && right ? ' ✓' : ''}
+            </button>
+            <button type="button" id="optFalse" class="${falseCls}" aria-pressed="${choice === false}" ${right ? 'disabled' : ''}>
+              Falso${choice === false && right ? ' ✓' : ''}
+            </button>
+            <button type="button" id="optListen" class="btn alt sm quiz-listen">
+              ${SPEAKER_ICON}<span>Ouvir</span>
+            </button>
+          </div>
+        </article>
+        ${feedback}
+        ${nextRow}
+        <p class="muted">Fonte: ${esc(spec.source)}</p>
+      </section>`;
 
-    if (focus) {
-      const li = list.children[focus.idx];
-      const target = li?.querySelectorAll<HTMLButtonElement>('.tf-opt')[focus.val ? 0 : 1];
-      target?.focus();
+    const choose = (val: boolean) => {
+      choice = val;
+      right = val === st.answer;
+      const spoken = right ? `Isso! ${st.explanation}` : 'Ainda não. Pense com calma e tente a outra opção.';
+      render(right ? '#quizNext' : val ? '#optTrue' : '#optFalse');
+      ctx.voice.speak(spoken);
+    };
+
+    $('#optTrue', host).onclick = () => choose(true);
+    $('#optFalse', host).onclick = () => choose(false);
+    $('#optListen', host).onclick = () => ctx.voice.speak(st.text, true);
+
+    const nextBtn = host.querySelector<HTMLButtonElement>('#quizNext');
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (isLast) {
+          ctx.onDone();
+          return;
+        }
+        index++;
+        choice = null;
+        right = false;
+        render('#t-tf');
+        ctx.voice.speak(spec.statements[index]!.text);
+      };
+    }
+
+    if (focusSelector) {
+      host.querySelector<HTMLElement>(focusSelector)?.focus();
     }
   }
 
-  $('#tfCheck', host).onclick = () => {
-    if (answers.some((a) => a === null)) {
-      message.textContent = 'Responda todas as afirmações antes de conferir.';
-      ctx.voice.speak(message.textContent);
-      return;
-    }
-    checked = true;
-    const rightCount = spec.statements.filter((st, i) => answers[i] === st.answer).length;
-    solved = rightCount === spec.statements.length;
-    message.textContent = solved
-      ? 'Isso! Você acertou todas as afirmações.'
-      : `${rightCount} de ${spec.statements.length} respostas estão certas. Pode mudar e conferir de novo.`;
-    $('#tfNext', host).hidden = !solved;
-    $('#tfCheck', host).hidden = solved;
-    render();
-    ctx.voice.speak(message.textContent);
-  };
-
-  $('#tfNext', host).onclick = () => ctx.onDone();
   render();
 }

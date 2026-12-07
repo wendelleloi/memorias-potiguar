@@ -681,6 +681,121 @@
   color: #fff;
 }
 
+/* Minijogo: quiz verdadeiro ou falso (uma pergunta por vez) */
+.btn.sun {
+  background: var(--sun);
+  color: var(--on-turn);
+}
+.quiz {
+  display: grid;
+  gap: 16px;
+  max-width: 780px;
+  margin-inline: auto;
+}
+.quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.quiz-kick {
+  font-size: 1rem;
+  color: var(--sea);
+  letter-spacing: 0.02em;
+}
+.quiz-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.quiz-seg {
+  width: 28px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.quiz-seg.filled {
+  background: var(--sea);
+}
+.quiz-card {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  text-align: center;
+  padding: 30px 24px;
+}
+.quiz-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 34ch;
+}
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.quiz-opt {
+  min-height: 48px;
+  min-width: 132px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+.quiz-opt.ok {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.quiz-opt.no {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, var(--surface));
+  color: var(--bad);
+}
+.quiz-opt:disabled {
+  cursor: default;
+}
+.quiz-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.quiz-feedback {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+.quiz-feedback.ok {
+  border-color: var(--ok);
+}
+.quiz-feedback.no {
+  border-color: var(--bad);
+}
+.quiz-feedback .face {
+  flex: none;
+}
+.quiz-feedback .face svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+.quiz-next {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Minijogo: linha do tempo */
 .tl {
   list-style: none;
@@ -813,6 +928,9 @@ details dd {
   .final,
   .tf li {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .quiz-quote {
+    font-size: 1.3rem;
   }
   .story svg {
     max-width: 240px;

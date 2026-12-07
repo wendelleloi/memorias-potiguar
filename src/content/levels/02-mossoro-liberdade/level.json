@@ -114,28 +114,36 @@
   ],
   "minigame": {
     "type": "truefalse",
-    "instruction": "Leia cada frase sobre a história de Mossoró e diga se ela é verdadeira ou falsa.",
-    "source": "IBGE (Cidades@, histórico de Mossoró), EBC (Agência Brasil) e TSE (primeiro voto feminino no Brasil)",
+    "title": "Quiz · direitos e cidadania",
+    "instruction": "Leia cada frase sobre direitos e cidadania e diga se ela é verdadeira ou falsa.",
+    "who": "Professora Aurora",
+    "avatar": "aurora",
+    "source": "ECA (Lei nº 8.069/1990), IBGE (Cidades@, histórico de Mossoró) e TSE (primeiro voto feminino no Brasil)",
     "statements": [
       {
-        "text": "Mossoró aboliu a escravidão em 30 de setembro de 1883, cinco anos antes da Lei Áurea.",
+        "text": "Toda criança tem direito de estudar.",
         "answer": true,
-        "explanation": "A abolição em Mossoró aconteceu em 30 de setembro de 1883, antes da Lei Áurea de 1888."
+        "explanation": "O Estatuto da Criança e do Adolescente garante esse direito a todas as crianças."
       },
       {
-        "text": "Em 13 de junho de 1927, a população de Mossoró resistiu e expulsou o bando de Lampião.",
+        "text": "Mossoró aboliu a escravidão em 30 de setembro de 1883, antes da Lei Áurea.",
         "answer": true,
-        "explanation": "Moradores, voluntários e guardas defenderam a cidade e impediram a invasão do bando."
+        "explanation": "A cidade libertou as pessoas escravizadas quase cinco anos antes da Lei Áurea de 1888."
       },
       {
-        "text": "Mossoró nunca teve mulheres eleitoras antes de 1950.",
+        "text": "Crianças podem ser proibidas de brincar e descansar.",
         "answer": false,
-        "explanation": "Em 1928, a professora Celina Guimarães Viana se tornou a primeira eleitora do Brasil, em Mossoró."
+        "explanation": "Brincar, descansar e participar da cultura também são direitos garantidos a todas as crianças."
       },
       {
-        "text": "Mossoró só passou a ser chamada de cidade no século XXI.",
+        "text": "Em Mossoró, Celina Guimarães Viana registrou o primeiro voto feminino do Brasil.",
+        "answer": true,
+        "explanation": "Em 1928, a professora Celina Guimarães se tornou a primeira eleitora do Brasil, em Mossoró."
+      },
+      {
+        "text": "Só algumas pessoas precisam respeitar os direitos dos outros.",
         "answer": false,
-        "explanation": "Mossoró foi elevada à condição de cidade em 9 de novembro de 1870."
+        "explanation": "A cidadania vale para todos: cada pessoa tem direitos e também o dever de respeitar os demais."
       }
     ]
   },

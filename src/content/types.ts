@@ -46,9 +46,14 @@ export interface TrueFalseStatement {
 
 export interface TrueFalseMinigame {
   type: 'truefalse';
+  /** Rótulo curto no topo do quiz (ex.: "Quiz · direitos e cidadania"). */
+  title?: string;
   instruction: string;
   /** Fonte aberta dos fatos. Obrigatória. */
   source: string;
+  /** Personagem que comenta cada resposta (opcional). */
+  who?: string;
+  avatar?: AvatarId;
   statements: TrueFalseStatement[];
 }
 
