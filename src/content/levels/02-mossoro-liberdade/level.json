@@ -3,103 +3,153 @@
   "id": "02-mossoro-liberdade",
   "engine": "logic-locks",
   "order": 2,
-  "title": "Mossoró, Terra da Liberdade",
+  "title": "Mossoró e a Escola da Abolição",
   "city": "Mossoró",
   "map": { "lat": -5.188, "lon": -37.344 },
   "skills": [{ "code": "EF05CO03", "label": "Lógica com NÃO, E e OU", "verify": true }],
-  "interdisciplinary": ["História"],
+  "interdisciplinary": ["História", "Cidadania"],
   "story": {
     "intro": [
-      "Com o primeiro pedaço do Mapa-Memória salvo, Tica e Caju seguiram para o Oeste Potiguar, rumo a Mossoró.",
-      "Na cidade, o segundo fragmento ficou guardado dentro de um cofre antigo. Ele tem três trancas que só abrem juntas.",
-      "Cada tranca segue uma regra com as palavras NÃO, E ou OU. Ajude Caju a descobrir quais alavancas ligar."
+      "O segundo fragmento está trancado na Escola da Abolição. Cada cadeado guarda uma frase sobre a cidade."
     ],
-    "place": "Mossoró é conhecida como a Terra da Liberdade. Em 30 de setembro de 1883, a cidade aboliu a escravidão, cinco anos antes da Lei Áurea. Em 1927, sua população também resistiu ao bando de Lampião. Para liberar o fragmento, todas as três trancas do cofre precisam abrir ao mesmo tempo."
+    "dialogue": {
+      "who": "Professora Aurora",
+      "avatar": "aurora",
+      "text": "Um cadeado só abre se você disser se a frase é verdadeira ou falsa. Leia com atenção o E, o OU e o NÃO."
+    },
+    "place": "Em 30 de setembro de 1883, Mossoró libertou as pessoas escravizadas da cidade, quase cinco anos antes da Lei Áurea."
   },
-  "goal": "Ajuste as alavancas para abrir as três trancas do cofre ao mesmo tempo.",
-  "switches": [
-    { "id": "sino", "label": "Sino", "symbol": "A", "initial": false },
-    { "id": "lamparina", "label": "Lamparina", "symbol": "B", "initial": false },
-    { "id": "bandeira", "label": "Bandeira", "symbol": "C", "initial": false }
-  ],
+  "goal": "Leia a frase de cada cadeado e diga se ela é verdadeira ou falsa para abrir os três.",
+  "guide": {
+    "who": "Professora Aurora",
+    "avatar": "aurora"
+  },
   "locks": [
     {
-      "id": "tranca-ou",
-      "label": "Tranca 1",
-      "ruleText": "Abre quando o Sino OU a Lamparina está ligado.",
-      "expr": { "op": "or", "args": [{ "op": "var", "name": "sino" }, { "op": "var", "name": "lamparina" }] }
+      "id": "cadeado-1",
+      "label": "Cadeado 1",
+      "op": "not",
+      "prefix": "é verdade que a",
+      "parts": [
+        {
+          "text": "Lei Áurea veio depois de 1883.",
+          "value": true,
+          "why": "A Lei Áurea foi assinada em 1888, quase cinco anos depois de 1883."
+        }
+      ]
     },
     {
-      "id": "tranca-nao",
-      "label": "Tranca 2",
-      "ruleText": "Abre quando o Sino NÃO está ligado.",
-      "expr": { "op": "not", "arg": { "op": "var", "name": "sino" } }
+      "id": "cadeado-2",
+      "label": "Cadeado 2",
+      "op": "and",
+      "parts": [
+        {
+          "text": "Mossoró fica no Rio Grande do Norte",
+          "value": true,
+          "why": "Mossoró é uma cidade do Oeste Potiguar, no Rio Grande do Norte."
+        },
+        {
+          "text": "aboliu a escravidão antes da Lei Áurea.",
+          "value": true,
+          "why": "Mossoró libertou as pessoas escravizadas em 30 de setembro de 1883."
+        }
+      ]
     },
     {
-      "id": "tranca-e",
-      "label": "Tranca 3",
-      "ruleText": "Abre quando a Lamparina E a Bandeira estão ligadas.",
-      "expr": { "op": "and", "args": [{ "op": "var", "name": "lamparina" }, { "op": "var", "name": "bandeira" }] }
+      "id": "cadeado-3",
+      "label": "Cadeado 3",
+      "op": "or",
+      "parts": [
+        {
+          "text": "Mossoró fica em Pernambuco",
+          "value": false,
+          "why": "Mossoró não fica em Pernambuco; fica no Rio Grande do Norte."
+        },
+        {
+          "text": "fica no Rio Grande do Norte.",
+          "value": true,
+          "why": "Mossoró é um município do Rio Grande do Norte."
+        }
+      ]
     }
   ],
   "hints": [
     {
       "level": 1,
       "type": "concept",
-      "text": "NÃO inverte o estado: precisa estar desligado. E exige os dois ligados. OU aceita pelo menos um ligado."
+      "text": "NÃO inverte o sentido da frase. E precisa das duas partes verdadeiras. OU aceita pelo menos uma parte verdadeira."
     },
     {
       "level": 2,
       "type": "visual",
-      "text": "Veja as letras A, B e C em cada tranca. Experimente ligar só o Sino, testar as trancas e observar a Tranca 1."
+      "text": "Use a tabelinha ao lado e clique nas etiquetas de cada parte para testar V ou F antes de responder."
     },
     {
       "level": 3,
       "type": "solution",
-      "text": "Esta é a solução comentada. Depois de ler, tente ajustar as alavancas sem olhar."
+      "text": "Esta é a solução comentada dos três cadeados. Leia cada explicação para entender o operador."
     }
   ],
   "solution": {
-    "sino": false,
-    "lamparina": true,
-    "bandeira": true
+    "cadeado-1": false,
+    "cadeado-2": true,
+    "cadeado-3": true
   },
   "solutionNotes": [
-    { "switchId": "sino", "value": false, "text": "Desligado, para a Tranca 2 (NÃO Sino) continuar aberta." },
-    { "switchId": "lamparina", "value": true, "text": "Ligada, pois ajuda a abrir a Tranca 3 (E) e também abre a Tranca 1 (OU)." },
-    { "switchId": "bandeira", "value": true, "text": "Ligada junto com a Lamparina, para completar a Tranca 3 (E)." }
+    {
+      "lockId": "cadeado-1",
+      "answer": false,
+      "text": "A Lei Áurea foi em 1888, depois de 1883, então a parte é verdadeira. Com NÃO, o contrário de verdadeiro é falso."
+    },
+    {
+      "lockId": "cadeado-2",
+      "answer": true,
+      "text": "As duas partes são verdadeiras (V E V). Com E, quando as duas são verdadeiras, a frase é verdadeira."
+    },
+    {
+      "lockId": "cadeado-3",
+      "answer": true,
+      "text": "A primeira parte é falsa e a segunda é verdadeira (F OU V). Com OU, basta uma ser verdadeira."
+    }
   ],
   "minigame": {
     "type": "truefalse",
-    "instruction": "Leia cada frase sobre a história de Mossoró e diga se ela é verdadeira ou falsa.",
-    "source": "IBGE (Cidades@, histórico de Mossoró), EBC (Agência Brasil) e TSE (primeiro voto feminino no Brasil)",
+    "title": "Quiz · direitos e cidadania",
+    "instruction": "Leia cada frase sobre direitos e cidadania e diga se ela é verdadeira ou falsa.",
+    "who": "Professora Aurora",
+    "avatar": "aurora",
+    "source": "ECA (Lei nº 8.069/1990), IBGE (Cidades@, histórico de Mossoró) e TSE (primeiro voto feminino no Brasil)",
     "statements": [
       {
-        "text": "Mossoró aboliu a escravidão em 30 de setembro de 1883, cinco anos antes da Lei Áurea.",
+        "text": "Toda criança tem direito de estudar.",
         "answer": true,
-        "explanation": "A abolição em Mossoró aconteceu em 30 de setembro de 1883, antes da Lei Áurea de 1888."
+        "explanation": "O Estatuto da Criança e do Adolescente garante esse direito a todas as crianças."
       },
       {
-        "text": "Em 13 de junho de 1927, a população de Mossoró resistiu e expulsou o bando de Lampião.",
+        "text": "Mossoró aboliu a escravidão em 30 de setembro de 1883, antes da Lei Áurea.",
         "answer": true,
-        "explanation": "Moradores, voluntários e guardas defenderam a cidade e impediram a invasão do bando."
+        "explanation": "A cidade libertou as pessoas escravizadas quase cinco anos antes da Lei Áurea de 1888."
       },
       {
-        "text": "Mossoró nunca teve mulheres eleitoras antes de 1950.",
+        "text": "Crianças podem ser proibidas de brincar e descansar.",
         "answer": false,
-        "explanation": "Em 1928, a professora Celina Guimarães Viana se tornou a primeira eleitora do Brasil, em Mossoró."
+        "explanation": "Brincar, descansar e participar da cultura também são direitos garantidos a todas as crianças."
       },
       {
-        "text": "Mossoró só passou a ser chamada de cidade no século XXI.",
+        "text": "Em Mossoró, Celina Guimarães Viana registrou o primeiro voto feminino do Brasil.",
+        "answer": true,
+        "explanation": "Em 1928, a professora Celina Guimarães se tornou a primeira eleitora do Brasil, em Mossoró."
+      },
+      {
+        "text": "Só algumas pessoas precisam respeitar os direitos dos outros.",
         "answer": false,
-        "explanation": "Mossoró foi elevada à condição de cidade em 9 de novembro de 1870."
+        "explanation": "A cidadania vale para todos: cada pessoa tem direitos e também o dever de respeitar os demais."
       }
     ]
   },
   "reflection": {
     "question": "O que muda se eu ligar a alavanca do Sino?",
-    "prompt": "Explique para um colega a diferença entre uma regra com E e uma regra com OU.",
-    "experiment": { "type": "flipSwitch", "switchId": "sino" }
+    "prompt": "Explique para um colega a diferença entre uma regra com E e uma regra com OU."
   },
   "album": {
     "title": "Mossoró, Terra da Liberdade",

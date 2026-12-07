@@ -1,5 +1,6 @@
 import {
   DIRS,
+  LOGIC_OPS,
   OPS,
   TRACK_BLOCKS,
   SKILL_KINDS,
@@ -12,10 +13,9 @@ import {
   routeInfo,
   shortestPath,
   withoutEdge,
-  evaluateLocks,
+  evalSentenceLock,
   hasCondition,
   insideRnBounds,
-  initialSwitchState,
   parseGrid,
   parseTrack,
   removeConditions,
@@ -24,16 +24,16 @@ import {
   runAllMissions,
   sameList,
   type ListOp,
-  type LogicExpr,
+  type LogicSentenceLock,
   type Op,
   type TrackCmd,
 } from '../core';
-import { graphSpec, gridSpec, listSpec, logicLocksSpec, trackSpec } from './spec';
-import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
+import { graphSpec, gridSpec, listSpec, trackSpec } from './spec';
+import type { ListFairLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
 
 /** Motores com implementação. Mantenha em sincronia com EngineId e src/engines/index.ts. */
 const IMPLEMENTED_ENGINES = ['program-grid', 'logic-locks', 'loop-track', 'list-fair', 'route-graph', 'decompose'];
-const AVATARS = ['caju', 'salino', 'linha', 'brisa', 'lume'];
+const AVATARS = ['caju', 'salino', 'linha', 'brisa', 'lume', 'aurora'];
 /** Limites do minijogo math: o desenho em grupos precisa caber na tela. */
 const MATH_MAX_TOTAL = 60;
 const MATH_MAX_GROUPS = 10;
@@ -135,6 +135,9 @@ export function validateLevel(raw: unknown): string[] {
   } else if (mg.type === 'truefalse') {
     if (!isStr(mg.instruction)) err('minigame.instruction é obrigatório.');
     if (!isStr(mg.source)) err('minigame.source é obrigatório: cite a fonte dos fatos.');
+    if (mg.avatar !== undefined && !AVATARS.includes(mg.avatar)) {
+      err(`minigame.avatar deve ser ${AVATARS.join(' ou ')}.`);
+    }
     const st: Obj[] = Array.isArray(mg.statements) ? mg.statements : [];
     if (st.length < 2) err('minigame.statements precisa de ao menos 2 afirmações.');
     st.forEach((s, i) => {
@@ -383,113 +386,84 @@ function validateProgramGrid(l: Obj, err: (m: string) => void): void {
   if (next !== sol.length) err(`solutionNotes cobre ${next} de ${sol.length} passos da solution.`);
 }
 
-function validateLogicExpr(expr: unknown, switchIds: Set<string>, path: string, err: (m: string) => void): expr is LogicExpr {
-  if (!isObj(expr) || !isStr(expr.op)) {
-    err(`${path} deve ser uma expressão lógica válida.`);
-    return false;
-  }
-  if (expr.op === 'var') {
-    if (!isStr(expr.name) || !switchIds.has(expr.name)) {
-      err(`${path}.name "${String(expr.name)}" não corresponde a nenhuma alavanca.`);
-      return false;
-    }
-    return true;
-  }
-  if (expr.op === 'not') {
-    return validateLogicExpr(expr.arg, switchIds, `${path}.arg`, err);
-  }
-  if (expr.op === 'and' || expr.op === 'or') {
-    if (!Array.isArray(expr.args) || expr.args.length < 2) {
-      err(`${path}.args deve ter ao menos 2 subexpressões.`);
-      return false;
-    }
-    return expr.args.every((arg, i) => validateLogicExpr(arg, switchIds, `${path}.args[${i}]`, err));
-  }
-  err(`${path}.op "${String(expr.op)}" desconhecido. Use var, not, and ou or.`);
-  return false;
-}
-
 function validateLogicLocks(l: Obj, err: (m: string) => void): void {
-  const switches: Obj[] = Array.isArray(l.switches) ? l.switches : [];
-  if (switches.length < 2) {
-    err('switches precisa de ao menos 2 alavancas.');
-    return;
-  }
-  const switchIds = new Set<string>();
-  switches.forEach((sw, i) => {
-    if (!isObj(sw) || !isStr(sw.id) || !isStr(sw.label) || !isStr(sw.symbol) || typeof sw.initial !== 'boolean') {
-      err(`switches[${i}] precisa de id, label, symbol e initial (true/false).`);
-      return;
+  if (l.guide !== undefined) {
+    if (!isObj(l.guide) || !isStr(l.guide.who) || !AVATARS.includes(l.guide.avatar)) {
+      err(`guide precisa de who e avatar (${AVATARS.join(' ou ')}).`);
     }
-    if (switchIds.has(sw.id)) err(`switches[${i}].id "${sw.id}" está repetido.`);
-    switchIds.add(sw.id);
-  });
+  }
 
   const locks: Obj[] = Array.isArray(l.locks) ? l.locks : [];
   if (locks.length < 1) {
-    err('locks precisa de ao menos 1 tranca.');
+    err('locks precisa de ao menos 1 cadeado.');
     return;
   }
+
   const lockIds = new Set<string>();
-  let exprsValid = true;
+  const expected: Record<string, boolean> = {};
+  let locksValid = true;
+
   locks.forEach((lk, i) => {
-    if (!isObj(lk) || !isStr(lk.id) || !isStr(lk.label) || !isStr(lk.ruleText)) {
-      err(`locks[${i}] precisa de id, label e ruleText.`);
-      exprsValid = false;
+    const at = `locks[${i}]`;
+    if (!isObj(lk) || !isStr(lk.id) || !isStr(lk.label) || !LOGIC_OPS.includes(lk.op)) {
+      err(`${at} precisa de id, label e op (${LOGIC_OPS.join(', ')}).`);
+      locksValid = false;
       return;
     }
-    if (lockIds.has(lk.id)) err(`locks[${i}].id "${lk.id}" está repetido.`);
+    if (lockIds.has(lk.id)) err(`${at}.id "${lk.id}" está repetido.`);
     lockIds.add(lk.id);
-    if (!validateLogicExpr(lk.expr, switchIds, `locks[${i}].expr`, err)) exprsValid = false;
+
+    const parts: Obj[] = Array.isArray(lk.parts) ? lk.parts : [];
+    const expectedParts = lk.op === 'not' ? 1 : 2;
+    if (parts.length !== expectedParts) {
+      err(`${at}.parts deve ter exatamente ${expectedParts} ${expectedParts === 1 ? 'parte' : 'partes'} para op "${lk.op}".`);
+      locksValid = false;
+      return;
+    }
+    let partsOk = true;
+    parts.forEach((p, j) => {
+      if (!isObj(p) || !isStr(p.text) || typeof p.value !== 'boolean' || !isStr(p.why)) {
+        err(`${at}.parts[${j}] precisa de text, value (true/false) e why.`);
+        partsOk = false;
+      }
+    });
+    if (!partsOk) {
+      locksValid = false;
+      return;
+    }
+    expected[lk.id] = evalSentenceLock(lk as LogicSentenceLock);
   });
 
   if (!isObj(l.solution)) {
-    err('solution é obrigatória (objeto com estado de cada alavanca).');
+    err('solution é obrigatória (objeto com a resposta de cada cadeado).');
     return;
   }
-  for (const id of switchIds) {
+  for (const id of lockIds) {
     if (typeof l.solution[id] !== 'boolean') {
       err(`solution["${id}"] deve ser true ou false.`);
-      exprsValid = false;
+      locksValid = false;
+    } else if (id in expected && l.solution[id] !== expected[id]) {
+      err(`solution["${id}"] não bate com o resultado lógico das partes do cadeado.`);
     }
   }
-  if (Object.keys(l.solution).some((k) => !switchIds.has(k))) {
-    err('solution contém alavancas que não existem em switches.');
-    exprsValid = false;
-  }
-
-  if (exprsValid) {
-    try {
-      const spec = logicLocksSpec(l as LogicLocksLevel);
-      const initResult = evaluateLocks(spec, initialSwitchState(spec));
-      if (initResult.allOpen) err('O estado inicial das alavancas não pode já abrir todas as trancas.');
-      const solResult = evaluateLocks(spec, l.solution);
-      if (!solResult.allOpen) err('A solution não abre todas as trancas.');
-    } catch (e) {
-      err(`Não foi possível avaliar logic-locks: ${(e as Error).message}`);
-    }
+  if (Object.keys(l.solution).some((k) => !lockIds.has(k))) {
+    err('solution contém cadeados que não existem em locks.');
   }
 
   const notes: Obj[] = Array.isArray(l.solutionNotes) ? l.solutionNotes : [];
   const notedIds = new Set<string>();
   for (const n of notes) {
-    if (!isObj(n) || !isStr(n.switchId) || !switchIds.has(n.switchId) || typeof n.value !== 'boolean' || !isStr(n.text)) {
-      err('solutionNotes precisa de switchId válido, value (true/false) e text.');
+    if (!isObj(n) || !isStr(n.lockId) || !lockIds.has(n.lockId) || typeof n.answer !== 'boolean' || !isStr(n.text)) {
+      err('solutionNotes precisa de lockId válido, answer (true/false) e text.');
       return;
     }
-    if (l.solution[n.switchId] !== n.value) {
-      err(`solutionNotes para "${n.switchId}" não bate com o valor em solution.`);
+    if (locksValid && l.solution[n.lockId] !== n.answer) {
+      err(`solutionNotes para "${n.lockId}" não bate com o valor em solution.`);
     }
-    notedIds.add(n.switchId);
+    notedIds.add(n.lockId);
   }
-  if (notedIds.size !== switchIds.size) {
-    err(`solutionNotes deve explicar todas as ${switchIds.size} alavancas (explicadas: ${notedIds.size}).`);
-  }
-
-  if (isObj(l.reflection?.experiment) && l.reflection.experiment.type === 'flipSwitch') {
-    if (!switchIds.has(l.reflection.experiment.switchId)) {
-      err(`reflection.experiment.switchId "${String(l.reflection.experiment.switchId)}" não existe em switches.`);
-    }
+  if (notedIds.size !== lockIds.size) {
+    err(`solutionNotes deve explicar todos os ${lockIds.size} cadeados (explicados: ${notedIds.size}).`);
   }
 }
 

@@ -134,6 +134,21 @@ const LUME = `
 
 export const lumeIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${LUME}</svg>`;
 
+/** Professora Aurora, guardiã da Escola da Abolição em Mossoró (Fase 2). */
+const AURORA = `
+  <circle cx="32" cy="32" r="32" fill="#8FD3DC"/>
+  <path d="M12 64 C12 50 22 46 32 46 C42 46 52 50 52 64Z" fill="#C93D1B"/>
+  <circle cx="32" cy="14" r="6.5" fill="#2A2628"/>
+  <path d="M18 35 C17 15 47 15 46 35 C45 26 40 20 32 20 C24 20 19 26 18 35Z" fill="#2A2628"/>
+  <circle cx="32" cy="33" r="13" fill="#9E5B3C"/>
+  <circle cx="26.5" cy="32" r="4" fill="none" stroke="#1E292E" stroke-width="1.8"/>
+  <circle cx="37.5" cy="32" r="4" fill="none" stroke="#1E292E" stroke-width="1.8"/>
+  <path d="M30.5 32 H33.5" stroke="#1E292E" stroke-width="1.8"/>
+  <circle cx="26.5" cy="32" r="1.5" fill="#1E292E"/><circle cx="37.5" cy="32" r="1.5" fill="#1E292E"/>
+  <path d="M27.5 39 Q32 42.5 36.5 39" fill="none" stroke="#5A2B18" stroke-width="2" stroke-linecap="round"/>`;
+
+export const auroraIcon = (): string => `<svg viewBox="0 0 64 64" aria-hidden="true">${AURORA}</svg>`;
+
 /** Rosto de quem fala na tela de história (campo `story.dialogue.avatar`). */
 export const AVATARS: Record<AvatarId, () => string> = {
   caju: bubbleIcon,
@@ -141,6 +156,7 @@ export const AVATARS: Record<AvatarId, () => string> = {
   linha: linhaIcon,
   brisa: brisaIcon,
   lume: lumeIcon,
+  aurora: auroraIcon,
 };
 
 export const albumArt = (key: string): string => (ALBUM_ART[key] ?? (() => ''))();

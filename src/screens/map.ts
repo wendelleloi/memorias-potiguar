@@ -1,6 +1,6 @@
 import type { Voice } from '../a11y/voice';
 import type { Level } from '../content/types';
-import { outlinePoints, pinLabel, project, type LevelStatus } from '../core';
+import { neighborsPoints, outlinePoints, pinLabel, project, type LevelStatus } from '../core';
 import { albumText, mapText, menuText, skillsText } from '../i18n/pt-BR';
 import { $, esc } from '../ui/dom';
 
@@ -64,6 +64,7 @@ export function renderMap(host: HTMLElement, levels: Level[], ctx: MapContext): 
       <figure class="draw">
         <svg viewBox="-10 -10 ${W + 20} ${H + 20}" role="img" aria-label="${esc(mapText.imgLabel(levels.length))}">
           <rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" class="sea"/>
+          <polygon class="neighbors" points="${neighborsPoints(W, H)}"/>
           <polygon class="land" points="${outlinePoints(W, H)}"/>
           ${pins}
         </svg>

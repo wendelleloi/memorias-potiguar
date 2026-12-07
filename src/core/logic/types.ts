@@ -39,3 +39,29 @@ export interface LogicEvalResult {
   openCount: number;
   allOpen: boolean;
 }
+
+export type LogicOp = 'not' | 'and' | 'or';
+
+/** Parte (proposição simples) dentro de uma frase lógica de cadeado. */
+export interface LogicSentencePart {
+  text: string;
+  value: boolean;
+  /** Explicação curta sobre por que esta parte é verdadeira ou falsa. */
+  why: string;
+}
+
+/** Cadeado com frase booleana usando NÃO, E ou OU. */
+export interface LogicSentenceLock {
+  id: string;
+  label: string;
+  op: LogicOp;
+  /** Texto opcional logo após "NÃO" (ex.: "é verdade que a"). */
+  prefix?: string;
+  /** 1 parte para `not`, 2 partes para `and` e `or`. */
+  parts: LogicSentencePart[];
+}
+
+export interface TruthRow {
+  inputs: boolean[];
+  result: boolean;
+}

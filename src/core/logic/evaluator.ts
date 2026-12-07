@@ -1,4 +1,20 @@
-import type { LogicEvalResult, LogicExpr, LogicLocksSpec, SwitchState } from './types';
+import type {
+  LogicEvalResult,
+  LogicExpr,
+  LogicLocksSpec,
+  LogicOp,
+  LogicSentenceLock,
+  SwitchState,
+  TruthRow,
+} from './types';
+
+export const LOGIC_OPS: readonly LogicOp[] = ['not', 'and', 'or'];
+
+export const LOGIC_OP_LABEL: Record<LogicOp, string> = {
+  not: 'NÃO',
+  and: 'E',
+  or: 'OU',
+};
 
 /** Devolve o estado inicial das alavancas a partir da especificação. */
 export function initialSwitchState(spec: LogicLocksSpec): SwitchState {
@@ -77,4 +93,48 @@ export function formatExpr(expr: LogicExpr, labels: Record<string, string>): str
     case 'or':
       return expr.args.map((a) => (a.op === 'and' ? `(${formatExpr(a, labels)})` : formatExpr(a, labels))).join(' OU ');
   }
+}
+
+/** Avalia se a frase booleana de um cadeado é verdadeira ou falsa a partir de suas partes. */
+export function evalSentenceLock(lock: LogicSentenceLock): boolean {
+  if (lock.op === 'not') {
+    if (lock.parts.length !== 1) throw new Error(`Cadeado "${lock.id}" com NÃO precisa de exatamente 1 parte.`);
+    return !lock.parts[0]!.value;
+  }
+  if (lock.parts.length !== 2) {
+    throw new Error(`Cadeado "${lock.id}" com ${LOGIC_OP_LABEL[lock.op]} precisa de exatamente 2 partes.`);
+  }
+  const a = lock.parts[0]!.value;
+  const b = lock.parts[1]!.value;
+  return lock.op === 'and' ? a && b : a || b;
+}
+
+/** Tabela-verdade do operador lógico (usada na dica visual do cadeado). */
+export function truthTableForOp(op: LogicOp): TruthRow[] {
+  if (op === 'not') {
+    return [
+      { inputs: [true], result: false },
+      { inputs: [false], result: true },
+    ];
+  }
+  const pairs: [boolean, boolean][] = [
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ];
+  return pairs.map(([a, b]) => ({
+    inputs: [a, b],
+    result: op === 'and' ? a && b : a || b,
+  }));
+}
+
+/** Monta a frase completa do cadeado em texto simples (para leitura em voz alta e acessibilidade). */
+export function formatSentenceLock(lock: LogicSentenceLock): string {
+  if (lock.op === 'not') {
+    const part = lock.parts[0]?.text ?? '';
+    return lock.prefix ? `NÃO ${lock.prefix} ${part}` : `NÃO ${part}`;
+  }
+  const op = LOGIC_OP_LABEL[lock.op];
+  return `${lock.parts[0]?.text ?? ''} ${op} ${lock.parts[1]?.text ?? ''}`;
 }

@@ -1,5 +1,5 @@
-import type { GraphSpec, GridSpec, ListSpec, LogicLocksSpec, TrackSpec } from '../core';
-import type { ListFairLevel, LogicLocksLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
+import type { GraphSpec, GridSpec, ListSpec, TrackSpec } from '../core';
+import type { ListFairLevel, LoopTrackLevel, ProgramGridLevel, RouteGraphLevel } from './types';
 
 /** Ponte entre o conteúdo (JSON) e o núcleo, que não conhece o formato das fases. */
 export function gridSpec(level: ProgramGridLevel): GridSpec {
@@ -8,10 +8,6 @@ export function gridSpec(level: ProgramGridLevel): GridSpec {
 
 export function trackSpec(level: LoopTrackLevel): TrackSpec {
   return { tanks: level.track.tanks, maxSteps: level.maxSteps };
-}
-
-export function logicLocksSpec(level: LogicLocksLevel): LogicLocksSpec {
-  return { switches: level.switches, locks: level.locks };
 }
 
 export function listSpec(level: ListFairLevel): ListSpec {

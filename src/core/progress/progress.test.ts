@@ -7,6 +7,7 @@ import {
   insideRnBounds,
   levelStatuses,
   markDone,
+  neighborsPoints,
   outlinePoints,
   parseProgress,
   project,
@@ -100,7 +101,13 @@ describe('mapa do RN', () => {
     const pts = outlinePoints(400, 300)
       .split(' ')
       .map((p) => p.split(',').map(Number));
-    assert.ok(pts.length > 10 && pts.every(([x, y]) => x! >= 0 && x! <= 400 && y! >= 0 && y! <= 300));
+    assert.ok(pts.length > 50 && pts.every(([x, y]) => x! >= 0 && x! <= 400 && y! >= 0 && y! <= 300));
+  });
+  it('os estados vizinhos formam um polígono válido', () => {
+    const pts = neighborsPoints(400, 300)
+      .split(' ')
+      .map((p) => p.split(',').map(Number));
+    assert.ok(pts.length >= 6 && pts.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)));
   });
   it('trajeto na ordem em que as fases foram concluídas', () => {
     const ls = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
