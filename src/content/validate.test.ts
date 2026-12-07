@@ -73,18 +73,18 @@ describe('validateLevel', () => {
     assert.deepEqual(validateLevel(level02), []);
   });
 
-  it('rejeita solução que não abre todas as trancas em logic-locks', () => {
+  it('rejeita solução que não bate com a avaliação lógica dos cadeados', () => {
     const l = clone02();
-    l.solution = { sino: true, lamparina: true, bandeira: true };
-    l.solutionNotes[0].value = true;
-    assert.ok(has(validateLevel(l), 'não abre todas as trancas'));
+    const firstId = l.locks[0].id;
+    l.solution[firstId] = !l.solution[firstId];
+    l.solutionNotes[0].answer = l.solution[firstId];
+    assert.ok(has(validateLevel(l), 'não bate com o resultado lógico'));
   });
 
-  it('rejeita estado inicial já resolvido em logic-locks', () => {
+  it('rejeita cadeado com quantidade errada de partes para o operador', () => {
     const l = clone02();
-    l.switches[1].initial = true;
-    l.switches[2].initial = true;
-    assert.ok(has(validateLevel(l), 'estado inicial'));
+    l.locks[1].parts.pop();
+    assert.ok(has(validateLevel(l), 'exatamente 2 partes'));
   });
 
   it('rejeita truefalse com todas as afirmações iguais', () => {

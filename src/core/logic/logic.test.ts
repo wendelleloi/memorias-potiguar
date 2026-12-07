@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { collectVars, evalExpr, evaluateLocks, formatExpr, initialSwitchState, toggleSwitch } from './evaluator';
-import type { LogicLocksSpec } from './types';
+import {
+  collectVars,
+  evalExpr,
+  evalSentenceLock,
+  evaluateLocks,
+  formatExpr,
+  formatSentenceLock,
+  initialSwitchState,
+  toggleSwitch,
+  truthTableForOp,
+} from './evaluator';
+import type { LogicLocksSpec, LogicSentenceLock } from './types';
 
 const SPEC: LogicLocksSpec = {
   switches: [
@@ -88,5 +98,65 @@ describe('core/logic', () => {
     assert.equal(formatExpr(SPEC.locks[0]!.expr, labels), 'NÃO Sino');
     assert.equal(formatExpr(SPEC.locks[1]!.expr, labels), 'Lamparina E Bandeira');
     assert.equal(formatExpr(SPEC.locks[2]!.expr, labels), 'Sino OU Lamparina');
+  });
+
+  it('avalia cadeados com frases (NÃO, E e OU)', () => {
+    const naoLock: LogicSentenceLock = {
+      id: 'c1',
+      label: 'Cadeado 1',
+      op: 'not',
+      prefix: 'é verdade que a',
+      parts: [{ text: 'Lei Áurea veio antes de 1883.', value: false, why: 'A Lei Áurea é de 1888.' }],
+    };
+    const eLock: LogicSentenceLock = {
+      id: 'c2',
+      label: 'Cadeado 2',
+      op: 'and',
+      parts: [
+        { text: 'Mossoró fica no RN', value: true, why: 'Fica no Oeste Potiguar.' },
+        { text: 'aboliu a escravidão em 1883.', value: true, why: 'Em 30 de setembro de 1883.' },
+      ],
+    };
+    const ouLock: LogicSentenceLock = {
+      id: 'c3',
+      label: 'Cadeado 3',
+      op: 'or',
+      parts: [
+        { text: 'Mossoró fica em Pernambuco', value: false, why: 'Não fica em Pernambuco.' },
+        { text: 'fica no Rio Grande do Norte.', value: true, why: 'Fica no RN.' },
+      ],
+    };
+
+    assert.equal(evalSentenceLock(naoLock), true);
+    assert.equal(evalSentenceLock(eLock), true);
+    assert.equal(evalSentenceLock(ouLock), true);
+    assert.equal(formatSentenceLock(naoLock), 'NÃO é verdade que a Lei Áurea veio antes de 1883.');
+    assert.equal(formatSentenceLock(eLock), 'Mossoró fica no RN E aboliu a escravidão em 1883.');
+    assert.equal(formatSentenceLock(ouLock), 'Mossoró fica em Pernambuco OU fica no Rio Grande do Norte.');
+
+    assert.equal(
+      evalSentenceLock({
+        ...eLock,
+        parts: [eLock.parts[0]!, { text: 'parte falsa', value: false, why: 'falsa' }],
+      }),
+      false,
+    );
+    assert.throws(() => evalSentenceLock({ ...naoLock, parts: [] }), /1 parte/);
+    assert.throws(() => evalSentenceLock({ ...eLock, parts: [eLock.parts[0]!] }), /2 partes/);
+  });
+
+  it('gera tabela-verdade para NÃO, E e OU', () => {
+    assert.deepEqual(
+      truthTableForOp('not').map((r) => r.result),
+      [false, true],
+    );
+    assert.deepEqual(
+      truthTableForOp('and').map((r) => r.result),
+      [true, false, false, false],
+    );
+    assert.deepEqual(
+      truthTableForOp('or').map((r) => r.result),
+      [true, true, true, false],
+    );
   });
 });

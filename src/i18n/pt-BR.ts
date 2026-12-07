@@ -90,14 +90,15 @@ export const mathMsg = {
 };
 
 export const logicMsg = {
-  hello: 'Oi! Leia as regras de cada tranca, ajuste as alavancas e aperte Testar trancas.',
-  reset: 'Voltei as alavancas para o começo.',
-  win: 'Consegui! Todas as trancas abriram e o fragmento do mapa é nosso.',
-  stillClosed: (open: number, total: number, closed: string[]) =>
-    `${open} de ${total} trancas abriram. Ainda falta abrir: ${closed.join(', ')}.`,
-  experimentSameResult: 'Mesmo mudando essa alavanca, todas as trancas continuaram abertas.',
-  experimentClosed: (swLabel: string, nowOn: boolean, closed: string[]) =>
-    `Com "${swLabel}" ${nowOn ? 'ligada' : 'desligada'}, fechou: ${closed.join(', ')}. Todas as regras precisam valer juntas.`,
+  hello: 'Leia a frase do cadeado atual com atenção ao NÃO, E ou OU e diga se ela é verdadeira ou falsa.',
+  opened: (label: string, answer: boolean) =>
+    `${label} aberto! A frase é ${answer ? 'verdadeira' : 'falsa'}.`,
+  wrongNot: 'Ainda não. O NÃO inverte: se a parte destacada é falsa, a frase inteira vira verdadeira (e vice-versa).',
+  wrongAnd: 'Ainda não. Com E, a frase só é verdadeira quando as duas partes são verdadeiras.',
+  wrongOr: 'Ainda não. Com OU, basta uma das duas partes ser verdadeira para a frase inteira ser verdadeira.',
+  win: 'Todos os três cadeados abriram! O segundo fragmento do mapa é nosso.',
+  ask: (label: string) => `A frase do ${label.toLowerCase()} é…`,
+  tableTitle: (index: number, total: number, opLabel: string) => `Dica ${index} de ${total}: como funciona o ${opLabel}`,
 };
 
 export const msg = {

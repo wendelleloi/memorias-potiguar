@@ -1,4 +1,4 @@
-import type { Dir, GraphEdge, SkillKind, ListMission, ListOp, LogicLock, LogicSwitch, Op, SwitchState, TrackBlockKind, TrackCmd } from '../core';
+import type { Dir, GraphEdge, SkillKind, ListMission, ListOp, LogicSentenceLock, Op, TrackBlockKind, TrackCmd } from '../core';
 
 /**
  * Motores de puzzle. Para criar um novo (ex.: 'list-sorter'):
@@ -162,7 +162,7 @@ export interface Photo {
 }
 
 /** Rostos disponíveis na tela de história (veja AVATARS em src/ui/art.ts). */
-export type AvatarId = 'caju' | 'salino' | 'linha' | 'brisa' | 'lume';
+export type AvatarId = 'caju' | 'salino' | 'linha' | 'brisa' | 'lume' | 'aurora';
 
 /** Fala de um personagem na tela de história. */
 export interface StoryDialogue {
@@ -216,17 +216,18 @@ export interface ProgramGridLevel extends LevelBase {
 }
 
 export interface LogicSolutionNote {
-  switchId: string;
-  value: boolean;
+  lockId: string;
+  answer: boolean;
   text: string;
 }
 
 export interface LogicLocksLevel extends LevelBase {
   engine: 'logic-locks';
-  switches: LogicSwitch[];
-  locks: LogicLock[];
-  /** Obrigatória e verificada nos testes: precisa abrir todas as trancas. */
-  solution: SwitchState;
+  /** Personagem que orienta o aluno no puzzle (opcional). */
+  guide?: { who: string; avatar: AvatarId };
+  locks: LogicSentenceLock[];
+  /** Obrigatória e verificada nos testes: precisa bater com a avaliação de cada cadeado. */
+  solution: Record<string, boolean>;
   solutionNotes: LogicSolutionNote[];
 }
 

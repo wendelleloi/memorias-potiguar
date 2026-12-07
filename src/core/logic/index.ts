@@ -1,2 +1,14 @@
 export * from './types';
-export { collectVars, evalExpr, evaluateLocks, formatExpr, initialSwitchState, toggleSwitch } from './evaluator';
+export {
+  LOGIC_OPS,
+  LOGIC_OP_LABEL,
+  collectVars,
+  evalExpr,
+  evalSentenceLock,
+  evaluateLocks,
+  formatExpr,
+  formatSentenceLock,
+  initialSwitchState,
+  toggleSwitch,
+  truthTableForOp,
+} from './evaluator';
