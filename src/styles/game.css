@@ -745,6 +745,13 @@ details dd {
 .album-page .sea {
   fill: #8fd3dc;
 }
+.rnmap .neighbors,
+.album-page .neighbors {
+  fill: #dfd3b3;
+  stroke: #9c8662;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
 .rnmap .land,
 .album-page .land {
   fill: #f2e6c4;

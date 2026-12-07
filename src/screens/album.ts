@@ -1,5 +1,5 @@
 import type { Level } from '../content/types';
-import { outlinePoints, project } from '../core';
+import { neighborsPoints, outlinePoints, project } from '../core';
 import { albumText, menuText } from '../i18n/pt-BR';
 import { albumArt } from '../ui/art';
 import { $, esc } from '../ui/dom';
@@ -67,6 +67,7 @@ export function renderAlbum(host: HTMLElement, ctx: AlbumContext): void {
             <defs><marker id="arrow" viewBox="0 0 10 10" refX="28" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto">
               <path d="M0 0 L10 5 L0 10Z" class="arrowhead"/></marker></defs>
             <rect x="-10" y="-10" width="${W + 20}" height="${H + 20}" class="sea"/>
+            <polygon class="neighbors" points="${neighborsPoints(W, H)}"/>
             <polygon class="land" points="${outlinePoints(W, H)}"/>
             ${edges}${pins}
           </svg>
