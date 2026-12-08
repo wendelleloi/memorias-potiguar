@@ -26,6 +26,15 @@ npm run dev        # abre em http://localhost:5173
 | `npm run build`          | Gera a pasta `dist/` (site estático)                              |
 | `npm run preview`        | Serve o `dist/` localmente                                        |
 | `npm run format`         | Formata o código com Prettier                                     |
+| `npm run deploy`         | Gera o `dist/` e publica na Cloudflare (precisa de `wrangler login`) |
+
+### Publicar na Cloudflare
+
+O jogo é só arquivos estáticos, publicados como Worker com assets (`wrangler.jsonc`).
+
+- **Pela linha de comando:** `npx wrangler login` uma vez e depois `npm run deploy`.
+- **Automático a cada push:** no painel da Cloudflare, *Workers & Pages → Create → Import a repository*.
+  Comando de build `npm run build`, comando de deploy `npx wrangler deploy`.
 
 ## Como o projeto está organizado
 

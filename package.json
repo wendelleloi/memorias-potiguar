@@ -15,13 +15,16 @@
     "validate:levels": "tsx scripts/validate-levels.ts",
     "check": "npm run typecheck && npm run test && npm run validate:levels",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "deploy": "npm run build && wrangler deploy",
+    "preview:cf": "npm run build && wrangler dev"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "prettier": "^3.4.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "wrangler": "^4.171.0"
   }
 }

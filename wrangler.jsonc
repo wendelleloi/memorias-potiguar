@@ -1,0 +1,13 @@
+// Deploy na Cloudflare (Workers com assets estáticos). Só arquivos estáticos: sem backend, sem telemetria.
+// Uso: `npm run deploy` (faz o build e publica a pasta dist/).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memorias-potiguar",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "routes": [
+    { "pattern": "memoriasdopotiguar.online", "custom_domain": true },
+    { "pattern": "www.memoriasdopotiguar.online", "custom_domain": true },
+  ],
+  "observability": { "enabled": false },
+}
